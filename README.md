@@ -1,35 +1,49 @@
-# Flotivo - fleet-management-system
 
-Flotivo is a web-based fleet management system developed as an engineering thesis project.
+# Flotivo – Fleet Management System
 
-The application is designed to help manage vehicles, drivers, service history, important deadlines and fleet-related costs in a simple and organized way.
+Flotivo is a web-based fleet management application developed as an engineering thesis project.
+
+The system helps companies manage their vehicles, drivers, maintenance records, documents, and important deadlines in one place.
+
+## Features
+
+- Vehicle and driver management
+- Multi-organization support with role-based access control
+- Vehicle assignments and service history
+- Document management and expiration tracking
+- Automated email notifications and alerts
+- Fleet statistics and PDF/Excel reports
+- Activity logs and user management
+- JWT authentication with HttpOnly cookies
 
 ## Tech Stack
 
-### Backend
+**Frontend**
+- React 19
+- JavaScript
+- Vite
+- Tailwind CSS
 
-- Python
-- Django
+**Backend**
+- Python 3.13
+- Django 6
 - Django REST Framework
-- PostgreSQL
+- PostgreSQL 17
+- Redis
 - JWT Authentication
 
-### Frontend
-
-- React
-- Vite
-- JavaScript
-- CSS
+**Infrastructure**
+- Docker & Docker Compose
+- Nginx
+- Caddy (HTTPS)
+- GitHub Actions
 
 ## Getting Started
 
-The recommended way to run the project is with Docker.
-
-### Requirements
-
-Make sure you have installed:
+### Prerequisites
 
 - Docker
+- Docker Compose
 - Git
 
 ### 1. Clone the repository
@@ -41,64 +55,33 @@ cd fleet-management-system
 
 ### 2. Configure environment variables
 
-Create the backend environment file from the provided example.
+Create a `.env` file from the example:
 
-#### Windows
-
-```bash
-copy backend\.env.example backend\.env
+**Windows (PowerShell):**
+```powershell
+Copy-Item backend\.env.example backend\.env
 ```
 
-#### Linux / macOS
-
+**Linux / macOS:**
 ```bash
 cp backend/.env.example backend/.env
 ```
 
-The environment file should contain:
+Update `SECRET_KEY` and `POSTGRES_PASSWORD` in `backend/.env` with your own secure values.
 
-```env
-SECRET_KEY=change_this
-DEBUG=True
-
-POSTGRES_DB=fleet_db
-POSTGRES_USER=fleet_user
-POSTGRES_PASSWORD=change_this
-
-DB_HOST=localhost
-DB_PORT=5432
-```
-
-Change at least:
-
-```env
-SECRET_KEY=change_this
-POSTGRES_PASSWORD=change_this
-```
-
-When using Docker Compose, the backend automatically connects to the PostgreSQL container using:
-
-```text
-DB_HOST=db
-```
-
-Do not commit your real `.env` file to the repository.
-
-### 3. Build and start the application
+### 3. Start the application
 
 ```bash
-docker compose up --build
+docker compose up -d --build
 ```
 
-### 4. Run database migrations
-
-Open another terminal and run:
+### 4. Apply database migrations
 
 ```bash
 docker compose exec backend python manage.py migrate
 ```
 
-### 5. Create an administrator account
+### 5. Create an administrator
 
 ```bash
 docker compose exec backend python manage.py createsuperuser
@@ -106,40 +89,12 @@ docker compose exec backend python manage.py createsuperuser
 
 ### 6. Open the application
 
-Frontend:
+- **Frontend:** http://localhost:5173
+- **Backend API:** http://localhost:8000/api/
+- **Django Admin:** http://localhost:8000/admin/
 
-```text
-http://localhost:5173
-```
-
-Backend API:
-
-```text
-http://localhost:8000/api/
-```
-
-Django Admin:
-
-```text
-http://localhost:8000/admin/
-```
-
-## Stopping the Application
+### Stop the application
 
 ```bash
 docker compose down
 ```
-
-To also remove the local database volume:
-
-```bash
-docker compose down -v
-```
-## Email Notifications
-
-Email notifications are sent based on vehicle insurance expiry dates, technical inspection dates, and vehicle document expiry dates.
-
-To manually run the notification process:
-
-```bash
-docker compose exec backend python manage.py send_notifications
