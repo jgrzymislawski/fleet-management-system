@@ -1,3 +1,4 @@
+
 from django.contrib.auth.models import User
 
 from rest_framework import status
@@ -14,38 +15,29 @@ from .models import (
 )
 
 
-class NotificationSecurityTests(
-    APITestCase
-):
+class NotificationSecurityTests(APITestCase):
+
     def setUp(self):
-        self.organization = (
-            Organization.objects.create(
-                name="Organizacja A"
-            )
+        self.organization = Organization.objects.create(
+            name="Organizacja A"
         )
 
-        self.admin = (
-            User.objects.create_user(
-                username="admin",
-                email="admin@example.com",
-                password="TestPassword123!",
-            )
+        self.admin = User.objects.create_user(
+            username="admin",
+            email="admin@example.com",
+            password="TestPassword123!",
         )
 
-        self.member = (
-            User.objects.create_user(
-                username="member",
-                email="member@example.com",
-                password="TestPassword123!",
-            )
+        self.member = User.objects.create_user(
+            username="member",
+            email="member@example.com",
+            password="TestPassword123!",
         )
 
         self.admin_membership = (
             OrganizationMembership.objects.create(
                 user=self.admin,
-                organization=(
-                    self.organization
-                ),
+                organization=self.organization,
                 role="admin",
             )
         )
@@ -53,30 +45,20 @@ class NotificationSecurityTests(
         self.member_membership = (
             OrganizationMembership.objects.create(
                 user=self.member,
-                organization=(
-                    self.organization
-                ),
+                organization=self.organization,
                 role="member",
             )
         )
 
-    def authenticate(
-        self,
-        user,
-    ):
-        self.client.force_authenticate(
-            user=user
-        )
+    def authenticate(self, user):
+        self.client.force_authenticate(user=user)
 
-    def test_user_can_read_own_preferences(
-        self,
-    ):
-        self.authenticate(
-            self.member
-        )
+    def test_user_can_read_own_preferences(self):
+        self.authenticate(self.member)
 
         response = self.client.get(
-            "/api/notifications/preferences/"
+            "/api/notifications/preferences/",
+            secure=True,
         )
 
         self.assertEqual(
@@ -91,23 +73,17 @@ class NotificationSecurityTests(
 
         self.assertTrue(
             NotificationPreference.objects
-            .filter(
-                user=self.member
-            )
+            .filter(user=self.member)
             .exists()
         )
 
-    def test_user_updates_only_own_preferences(
-        self,
-    ):
+    def test_user_updates_only_own_preferences(self):
         NotificationPreference.objects.create(
             user=self.admin,
             email_enabled=True,
         )
 
-        self.authenticate(
-            self.member
-        )
+        self.authenticate(self.member)
 
         response = self.client.patch(
             "/api/notifications/preferences/",
@@ -115,6 +91,7 @@ class NotificationSecurityTests(
                 "email_enabled": False,
             },
             format="json",
+            secure=True,
         )
 
         self.assertEqual(
@@ -142,15 +119,12 @@ class NotificationSecurityTests(
             admin_preference.email_enabled
         )
 
-    def test_member_cannot_access_admin_settings(
-        self,
-    ):
-        self.authenticate(
-            self.member
-        )
+    def test_member_cannot_access_admin_settings(self):
+        self.authenticate(self.member)
 
         response = self.client.get(
-            "/api/notifications/admin/settings/"
+            "/api/notifications/admin/settings/",
+            secure=True,
         )
 
         self.assertEqual(
@@ -158,12 +132,8 @@ class NotificationSecurityTests(
             status.HTTP_403_FORBIDDEN,
         )
 
-    def test_admin_can_update_organization_settings(
-        self,
-    ):
-        self.authenticate(
-            self.admin
-        )
+    def test_admin_can_update_organization_settings(self):
+        self.authenticate(self.admin)
 
         response = self.client.patch(
             "/api/notifications/admin/settings/",
@@ -171,6 +141,7 @@ class NotificationSecurityTests(
                 "notify_30_days": False,
             },
             format="json",
+            secure=True,
         )
 
         self.assertEqual(
@@ -180,9 +151,7 @@ class NotificationSecurityTests(
 
         settings_object = (
             NotificationSettings.objects.get(
-                organization=(
-                    self.organization
-                )
+                organization=self.organization
             )
         )
 
@@ -190,22 +159,17 @@ class NotificationSecurityTests(
             settings_object.notify_30_days
         )
 
-    def test_inactive_organization_blocks_preferences(
-        self,
-    ):
+    def test_inactive_organization_blocks_preferences(self):
         self.organization.is_active = False
         self.organization.save(
-            update_fields=[
-                "is_active",
-            ]
+            update_fields=["is_active"]
         )
 
-        self.authenticate(
-            self.member
-        )
+        self.authenticate(self.member)
 
         response = self.client.get(
-            "/api/notifications/preferences/"
+            "/api/notifications/preferences/",
+            secure=True,
         )
 
         self.assertEqual(
@@ -213,22 +177,17 @@ class NotificationSecurityTests(
             status.HTTP_403_FORBIDDEN,
         )
 
-    def test_inactive_organization_blocks_admin_settings(
-        self,
-    ):
+    def test_inactive_organization_blocks_admin_settings(self):
         self.organization.is_active = False
         self.organization.save(
-            update_fields=[
-                "is_active",
-            ]
+            update_fields=["is_active"]
         )
 
-        self.authenticate(
-            self.admin
-        )
+        self.authenticate(self.admin)
 
         response = self.client.get(
-            "/api/notifications/admin/settings/"
+            "/api/notifications/admin/settings/",
+            secure=True,
         )
 
         self.assertEqual(
@@ -236,12 +195,8 @@ class NotificationSecurityTests(
             status.HTTP_403_FORBIDDEN,
         )
 
-    def test_admin_settings_require_at_least_one_notification_day(
-        self,
-    ):
-        self.authenticate(
-            self.admin
-        )
+    def test_admin_settings_require_at_least_one_notification_day(self):
+        self.authenticate(self.admin)
 
         response = self.client.put(
             "/api/notifications/admin/settings/",
@@ -257,6 +212,7 @@ class NotificationSecurityTests(
                 "notify_1_day": False,
             },
             format="json",
+            secure=True,
         )
 
         self.assertEqual(

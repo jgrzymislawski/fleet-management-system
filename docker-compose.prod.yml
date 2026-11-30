@@ -1,3 +1,4 @@
+
 x-flotivo-logging: &flotivo-logging
   driver: local
   options:
@@ -5,15 +6,12 @@ x-flotivo-logging: &flotivo-logging
     max-file: "5"
 
 services:
-
   db:
     image: postgres:17
     env_file:
       - ./backend/.env.production
-
     volumes:
       - postgres_prod_data:/var/lib/postgresql/data
-
     healthcheck:
       test:
         - CMD-SHELL
@@ -22,20 +20,17 @@ services:
       timeout: 5s
       retries: 10
       start_period: 10s
-
     restart: unless-stopped
     logging: *flotivo-logging
 
   redis:
     image: redis:7.4-alpine
-
     command:
       - redis-server
       - --save
       - ""
       - --appendonly
       - "no"
-
     healthcheck:
       test:
         - CMD-SHELL
@@ -43,36 +38,30 @@ services:
       interval: 5s
       timeout: 3s
       retries: 5
-
     restart: unless-stopped
     logging: *flotivo-logging
 
   backend:
     build:
       context: ./backend
-
+    user: "10001:10001"
     env_file:
       - ./backend/.env.production
-
     environment:
       DB_HOST: db
       DB_PORT: 5432
       REDIS_URL: redis://redis:6379/1
       REDIS_TEST_URL: redis://redis:6379/2
-
     volumes:
       - static_prod_data:/app/staticfiles
       - media_prod_data:/app/media
-
     expose:
       - "8000"
-
     depends_on:
       db:
         condition: service_healthy
       redis:
         condition: service_healthy
-
     healthcheck:
       test:
         - CMD
@@ -83,27 +72,21 @@ services:
       timeout: 5s
       retries: 3
       start_period: 30s
-
     restart: unless-stopped
     logging: *flotivo-logging
 
   frontend:
     build:
       context: ./frontend
-
       args:
         VITE_API_URL: /api/
-
     expose:
       - "80"
-
     volumes:
       - static_prod_data:/var/www/static:ro
-
     depends_on:
       backend:
         condition: service_healthy
-
     healthcheck:
       test:
         - CMD-SHELL
@@ -112,30 +95,24 @@ services:
       timeout: 5s
       retries: 5
       start_period: 10s
-
     restart: unless-stopped
     logging: *flotivo-logging
 
   edge:
     image: caddy:2-alpine
-
     environment:
       FLOTIVO_DOMAIN: ${FLOTIVO_DOMAIN:-flotivo.invalid}
-
     ports:
       - "80:80"
       - "443:443"
       - "443:443/udp"
-
     volumes:
       - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy_data:/data
       - caddy_config:/config
-
     depends_on:
       frontend:
         condition: service_healthy
-
     restart: unless-stopped
     logging: *flotivo-logging
 
