@@ -573,8 +573,8 @@ EMAIL_TIMEOUT = env_int(
 DEFAULT_FROM_EMAIL = os.getenv(
     "DEFAULT_FROM_EMAIL",
     (
-        "Flotivo "
-        "<no-reply@flotivo.local>"
+        "Flotish "
+        "<flotivomail@gmail.com>"
     ),
 )
 

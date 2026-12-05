@@ -106,7 +106,7 @@ function VehicleImportModal({ onClose, onImported }) {
         responseType: "blob",
       });
 
-      downloadBlob(response, "flotivo-szablon-importu-pojazdow.xlsx");
+      downloadBlob(response, "flotish-szablon-importu-pojazdow.xlsx");
     } catch (err) {
       console.error("Błąd pobierania szablonu:", err);
       setError(getBackendError(err, "Nie udało się pobrać szablonu importu."));

@@ -478,7 +478,7 @@ function VehicleList() {
       }
     }
 
-    return `flotivo-pojazdy-${new Date().toISOString().slice(0, 10)}.xlsx`;
+    return `flotish-pojazdy-${new Date().toISOString().slice(0, 10)}.xlsx`;
   };
 
   const downloadExport = (response) => {

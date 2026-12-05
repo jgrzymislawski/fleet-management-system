@@ -86,7 +86,7 @@ function Login({ onLoginSuccess }) {
 
       <main className="login-card">
         <div className="login-brand">
-          <span className="login-brand-name">Flotivo</span>
+          <span className="login-brand-name">Flotish</span>
           <span className="login-brand-description">
             System zarządzania flotą
           </span>

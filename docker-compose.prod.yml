@@ -101,7 +101,7 @@ services:
   edge:
     image: caddy:2-alpine
     environment:
-      FLOTIVO_DOMAIN: ${FLOTIVO_DOMAIN:-flotivo.invalid}
+      FLOTISH_DOMAIN: ${FLOTISH_DOMAIN:-flotish.pl}
     ports:
       - "80:80"
       - "443:443"

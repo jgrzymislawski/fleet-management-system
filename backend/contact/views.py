@@ -117,7 +117,7 @@ class ContactFormView(
             )
 
         email_body = (
-            "Nowe zgłoszenie z formularza Flotivo\n\n"
+            "Nowe zgłoszenie z formularza Flotish\n\n"
             f"Imię i nazwisko: {name}\n"
             f"Adres e-mail: {email}\n"
             f"Firma: {company or '-'}\n"
@@ -130,7 +130,7 @@ class ContactFormView(
             contact_email = EmailMessage(
                 subject=(
                     "Nowe zgłoszenie "
-                    "z formularza Flotivo"
+                    "z formularza Flotish"
                 ),
                 body=email_body,
                 from_email=(

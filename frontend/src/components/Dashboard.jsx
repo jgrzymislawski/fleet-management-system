@@ -218,7 +218,7 @@ function Dashboard({ onLogout }) {
       <main className="dashboard-content">
         <h1>Pulpit</h1>
 
-        <p>Witaj w panelu zarządzania flotą Flotivo.</p>
+        <p>Witaj w panelu zarządzania flotą Flotish.</p>
 
         {error && <div className="dashboard-error">{error}</div>}
 

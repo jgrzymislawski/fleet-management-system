@@ -796,7 +796,7 @@ class VehicleViewSet(
         )
 
         filename = (
-            "flotivo-pojazdy-"
+            "flotish-pojazdy-"
             f"{timezone.localdate()}.xlsx"
         )
 
@@ -866,7 +866,7 @@ class VehicleViewSet(
         )
 
         filename = (
-            "flotivo-karta-"
+            "flotish-karta-"
             f"{vehicle.registration_number}-"
             f"{timezone.localdate()}.pdf"
         )
@@ -1335,7 +1335,7 @@ class ServiceRecordViewSet(
         )
 
         filename = (
-            "flotivo-historia-serwisowa-"
+            "flotish-historia-serwisowa-"
             f"{timezone.localdate()}.xlsx"
         )
 

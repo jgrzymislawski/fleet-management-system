@@ -17,19 +17,19 @@ function PreviewPage() {
 
       <main className="preview-content">
         <section className="preview-header">
-          <span className="preview-label">ZOBACZ FLOTIVO</span>
+          <span className="preview-label">ZOBACZ FLOTISH</span>
 
           <h1>Zobacz, jak wygląda system.</h1>
 
           <p>
-            Flotivo zostało zaprojektowane tak, aby najważniejsze informacje
+            Flotish zostało zaprojektowane tak, aby najważniejsze informacje
             dotyczące floty były czytelne i łatwo dostępne.
           </p>
         </section>
 
         <section className="preview-main">
           <div className="preview-image preview-image-large">
-            <img src={dashboardImage} alt="Dashboard systemu Flotivo" />
+            <img src={dashboardImage} alt="Dashboard systemu Flotish" />
           </div>
 
           <div className="preview-description">
@@ -57,13 +57,13 @@ function PreviewPage() {
           </div>
 
           <div className="preview-image">
-            <img src={vehiclesImage} alt="Lista pojazdów w systemie Flotivo" />
+            <img src={vehiclesImage} alt="Lista pojazdów w systemie Flotish" />
           </div>
         </section>
 
         <section className="preview-section preview-section-reverse">
           <div className="preview-image">
-            <img src={driversImage} alt="Lista kierowców w systemie Flotivo" />
+            <img src={driversImage} alt="Lista kierowców w systemie Flotish" />
           </div>
 
           <div className="preview-text">
@@ -81,7 +81,7 @@ function PreviewPage() {
         <section className="preview-cta">
           <h2>Gotowy, aby uporządkować swoją flotę?</h2>
 
-          <p>Zaloguj się i przejdź do panelu Flotivo.</p>
+          <p>Zaloguj się i przejdź do panelu Flotish.</p>
 
           <button onClick={() => navigate("/login")}>Zaloguj się</button>
         </section>

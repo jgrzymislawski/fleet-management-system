@@ -408,7 +408,7 @@ function VehicleDetailsPage({ onLogout }) {
 
       const contentDisposition = response.headers["content-disposition"];
 
-      let filename = `flotivo-karta-${vehicle.registration_number}.pdf`;
+      let filename = `flotish-karta-${vehicle.registration_number}.pdf`;
 
       if (contentDisposition) {
         const filenameMatch = contentDisposition.match(/filename="?([^"]+)"?/);

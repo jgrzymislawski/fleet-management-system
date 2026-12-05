@@ -384,7 +384,7 @@ function DriverList() {
       }
     }
 
-    return `flotivo-kierowcy-${new Date().toISOString().slice(0, 10)}.xlsx`;
+    return `flotish-kierowcy-${new Date().toISOString().slice(0, 10)}.xlsx`;
   };
 
   const downloadDriverExport = async (driverIds, params = {}) => {

@@ -1,4 +1,4 @@
-"""Wspolne reguly dostepu do pojazdow Flotivo.
+"""Wspolne reguly dostepu do pojazdow Flotish.
 
 Administrator organizacji widzi rowniez historyczne pojazdy nieaktywnych
 spolek. Zwykli uzytkownicy widza tylko aktywne przypisane spolki.
