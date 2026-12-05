@@ -46,3 +46,7 @@
         }
     }
 }
+
+www.flotish.pl {
+    redir https://flotish.pl{uri} 308
+}
