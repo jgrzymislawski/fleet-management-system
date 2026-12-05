@@ -24,7 +24,7 @@ function HomePage() {
 
             <p>
               Wszystkie pojazdy, kierowcy, koszty i ważne terminy w jednym
-              miejscu. Flotivo pomaga firmom uporządkować zarządzanie flotą,
+              miejscu. Flotish pomaga firmom uporządkować zarządzanie flotą,
               ograniczyć formalności i zyskać pełną kontrolę nad pojazdami.
             </p>
 

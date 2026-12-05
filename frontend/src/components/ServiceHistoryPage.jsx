@@ -263,7 +263,7 @@ function ServiceHistoryPage({ onLogout }) {
       }
     }
 
-    return `flotivo-historia-serwisowa-${new Date()
+    return `flotish-historia-serwisowa-${new Date()
       .toISOString()
       .slice(0, 10)}.xlsx`;
   };

@@ -132,7 +132,7 @@ function ChangePasswordPage({ onLogout }) {
 
           <h1>Zmiana hasła</h1>
 
-          <p>Ustaw nowe hasło do swojego konta Flotivo.</p>
+          <p>Ustaw nowe hasło do swojego konta Flotish.</p>
         </div>
 
         <div className="change-password-card">

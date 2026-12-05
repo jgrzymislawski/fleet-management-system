@@ -200,7 +200,7 @@ function DriverDetailsPage({ onLogout }) {
     const firstName = driver?.first_name || "kierowca";
     const lastName = driver?.last_name || "";
 
-    return `flotivo-kierowca-${firstName}-${lastName}.pdf`;
+    return `flotish-kierowca-${firstName}-${lastName}.pdf`;
   };
 
   const handleExportPdf = async () => {

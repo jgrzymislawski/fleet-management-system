@@ -383,7 +383,7 @@ class DriverViewSet(
         output.seek(0)
 
         filename = (
-            "flotivo-kierowcy-"
+            "flotish-kierowcy-"
             f"{timezone.localdate()}.xlsx"
         )
 
@@ -464,7 +464,7 @@ class DriverViewSet(
         )
 
         filename = (
-            "flotivo-kierowca-"
+            "flotish-kierowca-"
             f"{first_name}-"
             f"{last_name}-"
             f"{timezone.localdate()}.pdf"

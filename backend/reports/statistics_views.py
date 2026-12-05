@@ -108,7 +108,7 @@ class StatisticsReportView(APIView):
         )
 
         filename = (
-            "flotivo-raport-statystyczny-"
+            "flotish-raport-statystyczny-"
             f"{timezone.localdate()}.pdf"
         )
 

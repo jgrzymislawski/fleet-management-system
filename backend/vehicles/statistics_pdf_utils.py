@@ -101,8 +101,8 @@ def create_statistics_pdf(
         leftMargin=18 * mm,
         topMargin=18 * mm,
         bottomMargin=18 * mm,
-        title="Flotivo - raport statystyczny",
-        author="Flotivo",
+        title="Flotish - raport statystyczny",
+        author="Flotish",
     )
 
     styles = getSampleStyleSheet()
@@ -184,7 +184,7 @@ def create_statistics_pdf(
 
     story.append(
         Paragraph(
-            "FLOTIVO - RAPORT STATYSTYCZNY",
+            "FLOTISH - RAPORT STATYSTYCZNY",
             title_style,
         )
     )
@@ -536,7 +536,7 @@ def create_statistics_pdf(
 
     story.append(
         Paragraph(
-            "Raport wygenerowano w systemie Flotivo.",
+            "Raport wygenerowano w systemie Flotish.",
             footer_style,
         )
     )

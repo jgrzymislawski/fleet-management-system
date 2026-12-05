@@ -170,11 +170,11 @@ function AlertsPage({ onLogout }) {
       if (format === "xlsx") {
         downloadBlob(
           response.data,
-          "flotivo-alerty.xlsx",
+          "flotish-alerty.xlsx",
           "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
         );
       } else {
-        downloadBlob(response.data, "flotivo-alerty.pdf", "application/pdf");
+        downloadBlob(response.data, "flotish-alerty.pdf", "application/pdf");
       }
     } catch {
       setError(

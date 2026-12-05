@@ -108,7 +108,7 @@ class DriverImportTemplateView(
             "Content-Disposition"
         ] = (
             'attachment; '
-            'filename="flotivo-szablon-importu-kierowcow.xlsx"'
+            'filename="flotish-szablon-importu-kierowcow.xlsx"'
         )
 
         return response

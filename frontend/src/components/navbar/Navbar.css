@@ -3,7 +3,7 @@
     z-index: 100;
 
     width: 100%;
-    height: 90px;
+    height: 110px;
 
     padding: 0 50px;
 
@@ -27,12 +27,12 @@
 
 .navbar-logo {
     display: block;
-
     width: auto;
-    height: 70px;
-
+    height: 95px;
+    object-fit: contain;
     cursor: pointer;
 }
+
 
 .navbar-links {
     display: flex;

@@ -621,7 +621,7 @@ class ServiceCostsReportView(
                 "Content-Disposition"
             ] = (
                 'attachment; '
-                'filename="flotivo-koszty-serwisowe.pdf"'
+                'filename="flotish-koszty-serwisowe.pdf"'
             )
 
             return response
@@ -658,7 +658,7 @@ class ServiceCostsReportView(
             "Content-Disposition"
         ] = (
             'attachment; '
-            'filename="flotivo-koszty-serwisowe.xlsx"'
+            'filename="flotish-koszty-serwisowe.xlsx"'
         )
 
         return response

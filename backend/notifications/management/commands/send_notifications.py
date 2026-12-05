@@ -611,13 +611,13 @@ class Command(BaseCommand):
         source_id,
     ):
         subject = (
-            f"Flotivo - {event_name} "
+            f"Flotish - {event_name} "
             f"za {days_before} dni"
         )
 
         message = (
             f"Cześć {user.username},\n\n"
-            "Flotivo przypomina o zbliżającym się "
+            "Flotish przypomina o zbliżającym się "
             "terminie.\n\n"
             f"{event_name}\n"
             f"Pojazd: {vehicle.brand} {vehicle.model}\n"
@@ -625,9 +625,9 @@ class Command(BaseCommand):
             f"{vehicle.registration_number}\n"
             f"Termin: {expiry_date.strftime('%d.%m.%Y')}\n"
             f"Pozostało: {days_before} dni\n\n"
-            "Zaloguj się do Flotivo, aby sprawdzić "
+            "Zaloguj się do Flotish, aby sprawdzić "
             "szczegóły pojazdu.\n\n"
-            "Flotivo"
+            "Flotish"
         )
 
         notification_log, created = (
@@ -713,21 +713,21 @@ class Command(BaseCommand):
         )
 
         subject = (
-            f"Flotivo - {event_name} kierowcy "
+            f"Flotish - {event_name} kierowcy "
             f"za {days_before} dni"
         )
 
         message = (
             f"Cześć {user.username},\n\n"
-            "Flotivo przypomina o zbliżającym się "
+            "Flotish przypomina o zbliżającym się "
             "terminie dotyczącym kierowcy.\n\n"
             f"{event_name}\n"
             f"Kierowca: {driver_name}\n"
             f"Termin: {expiry_date.strftime('%d.%m.%Y')}\n"
             f"Pozostało: {days_before} dni\n\n"
-            "Zaloguj się do Flotivo, aby sprawdzić "
+            "Zaloguj się do Flotish, aby sprawdzić "
             "profil kierowcy.\n\n"
-            "Flotivo"
+            "Flotish"
         )
 
         notification_log, created = (

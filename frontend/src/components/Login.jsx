@@ -5,7 +5,7 @@ import apiClient, {
   logoutSession,
   setAuthenticatedSession,
 } from "../api/client";
-import cars from "../assets/cars.webp";
+import loginBackground from "../assets/login-background.webp";
 import "./Login.css";
 
 function Login({ onLoginSuccess }) {
@@ -81,12 +81,15 @@ function Login({ onLoginSuccess }) {
   };
 
   return (
-    <div className="login-page" style={{ backgroundImage: `url(${cars})` }}>
+    <div
+      className="login-page"
+      style={{ backgroundImage: `url(${loginBackground})` }}
+    >
       <div className="login-overlay" />
 
       <main className="login-card">
         <div className="login-brand">
-          <span className="login-brand-name">Flotivo</span>
+          <span className="login-brand-name">Flotish</span>
           <span className="login-brand-description">
             System zarządzania flotą
           </span>

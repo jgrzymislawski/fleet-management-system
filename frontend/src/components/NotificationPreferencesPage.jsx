@@ -201,7 +201,7 @@ function NotificationPreferencesPage({ onLogout }) {
             <div>
               <strong>Powiadomienia e-mail</strong>
               <p>
-                Włącz lub wyłącz wszystkie wiadomości wysyłane przez Flotivo.
+                Włącz lub wyłącz wszystkie wiadomości wysyłane przez Flotish.
               </p>
             </div>
 

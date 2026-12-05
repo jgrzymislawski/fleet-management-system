@@ -335,9 +335,9 @@ def create_alerts_report_pdf(
         topMargin=14 * mm,
         bottomMargin=14 * mm,
         title=(
-            "Flotivo - raport terminów i alertów"
+            "Flotish - raport terminów i alertów"
         ),
-        author="Flotivo",
+        author="Flotish",
     )
 
     styles = getSampleStyleSheet()
@@ -380,7 +380,7 @@ def create_alerts_report_pdf(
     story.append(
         Paragraph(
             (
-                "FLOTIVO - RAPORT "
+                "FLOTISH - RAPORT "
                 "TERMINÓW I ALERTÓW"
             ),
             title_style,
@@ -812,7 +812,7 @@ def create_alerts_report_pdf(
         Paragraph(
             (
                 "Raport wygenerowano "
-                "w systemie Flotivo: "
+                "w systemie Flotish: "
                 f"{generated_at.strftime('%d.%m.%Y %H:%M')}"
             ),
             normal_style,

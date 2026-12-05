@@ -136,7 +136,7 @@ def create_vehicle_card_pdf(
             f"Karta pojazdu - "
             f"{vehicle.registration_number}"
         ),
-        author="Flotivo",
+        author="Flotish",
     )
 
     styles = getSampleStyleSheet()
@@ -853,7 +853,7 @@ def create_vehicle_card_pdf(
     story.append(
         Paragraph(
             (
-                "Raport wygenerowano w systemie Flotivo: "
+                "Raport wygenerowano w systemie Flotish: "
                 f"{generated_at.strftime('%d.%m.%Y %H:%M')}"
             ),
             footer_style,

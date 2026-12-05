@@ -14,10 +14,10 @@ from rest_framework.test import APITestCase
         "locmem.EmailBackend"
     ),
     DEFAULT_FROM_EMAIL=(
-        "Flotivo <no-reply@flotivo.test>"
+        "Flotish <no-reply@flotish.test>"
     ),
     CONTACT_EMAIL=(
-        "kontakt@flotivo.test"
+        "kontakt@flotish.test"
     ),
 )
 class ContactFormTests(
@@ -39,7 +39,7 @@ class ContactFormTests(
             "phone": "+48 500 600 700",
             "message": (
                 "Chciałbym dowiedzieć się "
-                "więcej o systemie Flotivo."
+                "więcej o systemie Flotish."
             ),
         }
 
@@ -84,7 +84,7 @@ class ContactFormTests(
         self.assertEqual(
             message.to,
             [
-                "kontakt@flotivo.test",
+                "kontakt@flotish.test",
             ],
         )
 

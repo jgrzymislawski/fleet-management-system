@@ -441,7 +441,7 @@ class AlertsReportView(
                 "Content-Disposition"
             ] = (
                 'attachment; '
-                'filename="flotivo-raport-alertow.pdf"'
+                'filename="flotish-raport-alertow.pdf"'
             )
 
             return response
@@ -476,7 +476,7 @@ class AlertsReportView(
             "Content-Disposition"
         ] = (
             'attachment; '
-            'filename="flotivo-raport-alertow.xlsx"'
+            'filename="flotish-raport-alertow.xlsx"'
         )
 
         return response
