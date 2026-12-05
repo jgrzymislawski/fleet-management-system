@@ -12,12 +12,12 @@ function OfferPage() {
 
       <main className="offer-content">
         <section className="offer-header">
-          <span className="offer-label">MOŻLIWOŚCI FLOTIVO</span>
+          <span className="offer-label">MOŻLIWOŚCI FLOTISH</span>
 
           <h1>Wszystko, czego potrzebujesz do zarządzania flotą.</h1>
 
           <p>
-            Flotivo to intuicyjny system, który ułatwia zarządzanie pojazdami
+            Flotish to intuicyjny system, który ułatwia zarządzanie pojazdami
             firmowymi, kontrolowanie kosztów i monitorowanie ważnych terminów.
           </p>
         </section>
@@ -83,7 +83,7 @@ function OfferPage() {
 
         <section className="offer-cta">
           <div className="offer-cta-text">
-            <h2>Uporządkuj swoją flotę z Flotivo.</h2>
+            <h2>Uporządkuj swoją flotę z Flotish.</h2>
 
             <p>Najważniejsze informacje o pojazdach w jednym miejscu.</p>
           </div>

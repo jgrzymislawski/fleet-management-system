@@ -1,7 +1,7 @@
 
-# Flotivo – Fleet Management System
+# Flotish – Fleet Management System
 
-Flotivo is a web-based fleet management application developed as an engineering thesis project.
+Flotish is a web-based fleet management application developed as an engineering thesis project.
 
 The system helps companies manage their vehicles, drivers, maintenance records, documents, and important deadlines in one place.
 

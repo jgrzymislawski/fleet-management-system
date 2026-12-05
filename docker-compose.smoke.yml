@@ -78,7 +78,7 @@ services:
   edge:
     image: caddy:2-alpine
     environment:
-      FLOTIVO_DOMAIN: localhost
+      FLOTISH_DOMAIN: localhost
     ports:
       - "127.0.0.1:18443:443/tcp"
     volumes:

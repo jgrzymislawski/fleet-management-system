@@ -319,8 +319,8 @@ def create_service_costs_pdf(
         leftMargin=12 * mm,
         topMargin=14 * mm,
         bottomMargin=14 * mm,
-        title="Flotivo - raport kosztów serwisowych",
-        author="Flotivo",
+        title="Flotish - raport kosztów serwisowych",
+        author="Flotish",
     )
 
     styles = getSampleStyleSheet()
@@ -357,7 +357,7 @@ def create_service_costs_pdf(
 
     story.append(
         Paragraph(
-            "FLOTIVO - RAPORT KOSZTÓW SERWISOWYCH",
+            "FLOTISH - RAPORT KOSZTÓW SERWISOWYCH",
             title_style,
         )
     )
@@ -738,7 +738,7 @@ def create_service_costs_pdf(
     story.append(
         Paragraph(
             (
-                "Raport wygenerowano w systemie Flotivo: "
+                "Raport wygenerowano w systemie Flotish: "
                 f"{generated_at.strftime('%d.%m.%Y %H:%M')}"
             ),
             normal_style,

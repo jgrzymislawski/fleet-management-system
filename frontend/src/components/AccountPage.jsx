@@ -57,7 +57,7 @@ function AccountPage({ onLogout }) {
         <div className="account-header">
           <div>
             <h1>Moje konto</h1>
-            <p>Informacje o Twoim koncie i uprawnieniach w systemie Flotivo.</p>
+            <p>Informacje o Twoim koncie i uprawnieniach w systemie Flotish.</p>
           </div>
         </div>
 

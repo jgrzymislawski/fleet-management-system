@@ -6,14 +6,14 @@ function Footer() {
     <footer className="footer">
       <div className="footer-content">
         <div className="footer-brand">
-          <img src={logo} alt="Flotivo" className="footer-logo" />
+          <img src={logo} alt="Flotish" className="footer-logo" />
         </div>
 
         <div className="footer-info">
-          <p className="footer-contact">Kontakt: flotivo@gmail.com</p>
+          <p className="footer-contact">Kontakt: flotivomail@gmail.com</p>
 
           <p className="footer-copyright">
-            © 2026 Flotivo. All rights reserved.
+            © 2026 Flotish. All rights reserved.
           </p>
         </div>
       </div>
