@@ -565,6 +565,11 @@ EMAIL_USE_TLS = env_bool(
     True,
 )
 
+EMAIL_USE_SSL = env_bool(
+    "EMAIL_USE_SSL",
+    False,
+)
+
 EMAIL_TIMEOUT = env_int(
     "EMAIL_TIMEOUT",
     10,
