@@ -10,7 +10,7 @@ function Footer() {
         </div>
 
         <div className="footer-info">
-          <p className="footer-contact">Kontakt: flotivomail@gmail.com</p>
+          <p className="footer-contact">Kontakt: <a href="mailto:kontakt@flotish.pl" style={{ color: "inherit" }}>kontakt@flotish.pl</a></p>
 
           <p className="footer-copyright">
             © 2026 Flotish. All rights reserved.
