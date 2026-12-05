@@ -96,8 +96,8 @@ def create_alerts_pdf(alerts, filter_name):
         leftMargin=18 * mm,
         topMargin=18 * mm,
         bottomMargin=18 * mm,
-        title="Flotivo - wymagają uwagi",
-        author="Flotivo",
+        title="Flotish - wymagają uwagi",
+        author="Flotish",
     )
 
     styles = getSampleStyleSheet()
@@ -134,7 +134,7 @@ def create_alerts_pdf(alerts, filter_name):
 
     story.append(
         Paragraph(
-            "FLOTIVO - WYMAGAJĄ UWAGI",
+            "FLOTISH - WYMAGAJĄ UWAGI",
             title_style,
         )
     )

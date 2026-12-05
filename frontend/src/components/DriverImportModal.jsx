@@ -106,7 +106,7 @@ function DriverImportModal({ onClose, onImported }) {
         responseType: "blob",
       });
 
-      downloadBlob(response, "flotivo-szablon-importu-kierowcow.xlsx");
+      downloadBlob(response, "flotish-szablon-importu-kierowcow.xlsx");
     } catch (err) {
       console.error("Błąd pobierania szablonu:", err);
 

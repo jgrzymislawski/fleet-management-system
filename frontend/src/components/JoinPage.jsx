@@ -72,13 +72,13 @@ function JoinPage() {
 
       <main className="join-content">
         <section className="join-header">
-          <span className="join-label">DOŁĄCZ DO FLOTIVO</span>
+          <span className="join-label">DOŁĄCZ DO FLOTISH</span>
 
           <h1>Zacznij zarządzać flotą wygodniej</h1>
 
           <p>
             Skontaktuj się z nami, aby uzyskać więcej informacji oraz dostęp do
-            systemu Flotivo.
+            systemu Flotish.
           </p>
         </section>
 
@@ -185,7 +185,7 @@ function JoinPage() {
 
         <section className="join-steps">
           <div className="join-steps-header">
-            <h2>Rozpocznij współpracę z Flotivo.</h2>
+            <h2>Rozpocznij współpracę z Flotish.</h2>
 
             <p>Dołącz do nas w 3 prostych krokach.</p>
           </div>
@@ -219,7 +219,7 @@ function JoinPage() {
               <h3>Zaloguj się i zarządzaj swoją flotą</h3>
 
               <p>
-                Wejdź do Flotivo i rozpocznij wygodne zarządzanie pojazdami
+                Wejdź do Flotish i rozpocznij wygodne zarządzanie pojazdami
                 swojej firmy.
               </p>
             </div>

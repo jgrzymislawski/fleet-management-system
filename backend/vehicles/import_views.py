@@ -62,7 +62,7 @@ class VehicleImportTemplateView(APIView):
             "Content-Disposition"
         ] = (
             'attachment; '
-            'filename="flotivo-szablon-importu-pojazdow.xlsx"'
+            'filename="flotish-szablon-importu-pojazdow.xlsx"'
         )
 
         return response

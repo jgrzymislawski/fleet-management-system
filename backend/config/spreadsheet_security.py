@@ -1,6 +1,6 @@
 """Ochrona plikow XLSX przed wstrzykiwaniem formul w danych tekstowych.
 
-Wszystkie eksporty Flotivo sa arkuszami danych, a nie arkuszami
+Wszystkie eksporty Flotish sa arkuszami danych, a nie arkuszami
 z obliczeniami. Nie zapisujemy w nich aktywnych formul.
 """
 

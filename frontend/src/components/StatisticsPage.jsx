@@ -242,7 +242,7 @@ function StatisticsPage({ onLogout }) {
       }
     }
 
-    return `flotivo-raport-statystyczny-${new Date()
+    return `flotish-raport-statystyczny-${new Date()
       .toISOString()
       .slice(0, 10)}.pdf`;
   };

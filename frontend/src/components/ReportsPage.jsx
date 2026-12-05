@@ -222,13 +222,13 @@ function ReportsPage({ onLogout }) {
           downloadBlob(
             response,
             "application/pdf",
-            "flotivo-koszty-serwisowe.pdf",
+            "flotish-koszty-serwisowe.pdf",
           );
         } else {
           downloadBlob(
             response,
             "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-            "flotivo-koszty-serwisowe.xlsx",
+            "flotish-koszty-serwisowe.xlsx",
           );
         }
 
@@ -251,12 +251,12 @@ function ReportsPage({ onLogout }) {
       );
 
       if (reportFormat === "pdf") {
-        downloadBlob(response, "application/pdf", "flotivo-raport-alertow.pdf");
+        downloadBlob(response, "application/pdf", "flotish-raport-alertow.pdf");
       } else {
         downloadBlob(
           response,
           "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-          "flotivo-raport-alertow.xlsx",
+          "flotish-raport-alertow.xlsx",
         );
       }
     } catch (err) {
@@ -296,7 +296,7 @@ function ReportsPage({ onLogout }) {
       downloadBlob(
         response,
         "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-        "flotivo-pojazdy.xlsx",
+        "flotish-pojazdy.xlsx",
       );
     } catch (err) {
       console.error("Błąd eksportu pojazdów:", err);
@@ -326,7 +326,7 @@ function ReportsPage({ onLogout }) {
       downloadBlob(
         response,
         "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-        "flotivo-kierowcy.xlsx",
+        "flotish-kierowcy.xlsx",
       );
     } catch (err) {
       console.error("Błąd eksportu kierowców:", err);
@@ -354,7 +354,7 @@ function ReportsPage({ onLogout }) {
       downloadBlob(
         response,
         "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-        "flotivo-historia-serwisowa.xlsx",
+        "flotish-historia-serwisowa.xlsx",
       );
     } catch (err) {
       console.error("Błąd eksportu historii serwisowej:", err);
@@ -382,7 +382,7 @@ function ReportsPage({ onLogout }) {
       downloadBlob(
         response,
         "application/pdf",
-        "flotivo-raport-statystyczny.pdf",
+        "flotish-raport-statystyczny.pdf",
       );
     } catch (err) {
       console.error("Błąd generowania raportu statystycznego:", err);
@@ -409,7 +409,7 @@ function ReportsPage({ onLogout }) {
         },
       );
 
-      downloadBlob(response, "application/pdf", "flotivo-alerty.pdf");
+      downloadBlob(response, "application/pdf", "flotish-alerty.pdf");
     } catch (err) {
       console.error("Błąd generowania raportu alertów:", err);
       setError("Nie udało się wygenerować raportu alertów.");
@@ -438,7 +438,7 @@ function ReportsPage({ onLogout }) {
       downloadBlob(
         response,
         "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-        "flotivo-alerty.xlsx",
+        "flotish-alerty.xlsx",
       );
     } catch (err) {
       console.error("Błąd eksportu alertów:", err);

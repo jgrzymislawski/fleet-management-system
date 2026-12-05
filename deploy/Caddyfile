@@ -1,7 +1,7 @@
 
-# Flotivo - produkcyjny reverse proxy
+# Flotish - produkcyjny reverse proxy
 
-{$FLOTIVO_DOMAIN} {
+{$FLOTISH_DOMAIN} {
     encode zstd gzip
 
     header {

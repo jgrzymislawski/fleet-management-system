@@ -87,7 +87,7 @@ function Sidebar({ onLogout }) {
       <aside className={`sidebar ${mobileOpen ? "sidebar-mobile-open" : ""}`}>
         <div className="sidebar-top">
           <div className="sidebar-logo-row">
-            <h2 className="sidebar-logo">FLOTIVO</h2>
+            <h2 className="sidebar-logo">FLOTISH</h2>
 
             <button
               type="button"

@@ -53,9 +53,9 @@ function Navbar() {
         <Link
           to="/"
           className="navbar-logo-link"
-          aria-label="Flotivo - strona główna"
+          aria-label="Flotish - strona główna"
         >
-          <img src={logo} alt="Flotivo" className="navbar-logo" />
+          <img src={logo} alt="Flotish" className="navbar-logo" />
         </Link>
 
         <div className="navbar-links">
