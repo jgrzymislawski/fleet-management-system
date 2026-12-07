@@ -11,6 +11,7 @@ import "./App.css";
 const OfferPage = lazy(() => import("./components/OfferPage"));
 const PreviewPage = lazy(() => import("./components/PreviewPage"));
 const JoinPage = lazy(() => import("./components/JoinPage"));
+const LegalPage = lazy(() => import("./components/legal/LegalPage"));
 const VehiclesPage = lazy(() => import("./components/VehiclesPage"));
 const DriversPage = lazy(() => import("./components/DriversPage"));
 const Dashboard = lazy(() => import("./components/Dashboard"));
@@ -143,6 +144,9 @@ function App() {
         <Route path="/oferta" element={<OfferPage />} />
         <Route path="/podglad" element={<PreviewPage />} />
         <Route path="/dolacz" element={<JoinPage />} />
+        <Route path="/regulamin" element={<LegalPage documentKey="terms" />} />
+        <Route path="/polityka-prywatnosci" element={<LegalPage documentKey="privacy" />} />
+        <Route path="/cookies" element={<LegalPage documentKey="cookies" />} />
 
         <Route
           path="/login"

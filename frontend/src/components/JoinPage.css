@@ -463,3 +463,16 @@
         padding: 22px 0;
     }
 }
+
+.join-privacy-notice {
+    margin: 0 0 14px;
+    color: #555555;
+    font-size: 12px;
+    line-height: 1.65;
+}
+
+.join-privacy-notice a {
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
