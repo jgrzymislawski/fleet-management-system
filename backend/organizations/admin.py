@@ -288,6 +288,8 @@ class OrganizationMembershipAdmin(admin.ModelAdmin):
         "user",
         "organization",
         "role",
+        "driver_access",
+        "can_view_medical_dates",
         "created_at",
     ]
 

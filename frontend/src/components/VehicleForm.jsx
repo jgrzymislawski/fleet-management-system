@@ -6,6 +6,7 @@ function VehicleForm({
   submitText,
   error,
   drivers = [],
+  showDrivers = true,
   companies = [],
   allowEmptyCompany = false,
   submitting = false,
@@ -189,6 +190,7 @@ function VehicleForm({
             onChange={onChange}
           />
         </div>
+        {showDrivers && <>
         <div className="vehicle-form-field">
           <label htmlFor="driver">Kierowca z bazy</label>
           <select
@@ -219,6 +221,7 @@ function VehicleForm({
             placeholder="Np. Jan Kowalski"
           />
         </div>
+        </>}
       </div>
       {error && (
         <p className="add-vehicle-error" role="alert">

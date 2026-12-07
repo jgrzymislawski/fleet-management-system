@@ -4,12 +4,14 @@ import Sidebar from "./sidebar/Sidebar";
 import apiClient from "../api/client";
 import { fetchAllPages } from "../api/pagination";
 import { useAuth } from "../context/AuthContext";
+import { canViewDrivers } from "../context/dataScope";
 import "./VehicleDetailsPage.css";
 
 function VehicleDetailsPage({ onLogout }) {
   const navigate = useNavigate();
   const { id } = useParams();
-  const { canEditCompany } = useAuth();
+  const { user, canEditCompany } = useAuth();
+  const showDrivers = canViewDrivers(user);
 
   const [vehicle, setVehicle] = useState(null);
   const [driver, setDriver] = useState(null);
@@ -33,7 +35,7 @@ function VehicleDetailsPage({ onLogout }) {
 
         setVehicle(vehicleData);
 
-        if (vehicleData.driver) {
+        if (showDrivers && vehicleData.driver) {
           try {
             const driverResponse = await apiClient.get(
               `drivers/${vehicleData.driver}/`,
@@ -75,7 +77,7 @@ function VehicleDetailsPage({ onLogout }) {
           console.error("Błąd pobierania dokumentów:", documentsError);
         }
 
-        try {
+        if (showDrivers) try {
           const assignmentsResponse = await apiClient.get(
             "driver-assignments/",
           );
@@ -107,7 +109,7 @@ function VehicleDetailsPage({ onLogout }) {
     };
 
     loadVehicle();
-  }, [id]);
+  }, [id, showDrivers]);
 
   const getStatusName = (status) => {
     if (status === "active") {
@@ -613,6 +615,7 @@ function VehicleDetailsPage({ onLogout }) {
               </span>
             </div>
 
+            {showDrivers && (
             <div className="vehicle-detail">
               <span className="vehicle-detail-label">Kierowca</span>
 
@@ -627,9 +630,11 @@ function VehicleDetailsPage({ onLogout }) {
                 <span className="vehicle-detail-value">{getDriverName()}</span>
               )}
             </div>
+            )}
           </div>
         </div>
 
+        {showDrivers && (
         <div className="vehicle-assignment-card">
           <div className="vehicle-assignment-header">
             <div>
@@ -692,6 +697,7 @@ function VehicleDetailsPage({ onLogout }) {
           )}
         </div>
 
+        )}
         <div className="vehicle-expiry-card">
           <h2>Terminy</h2>
 

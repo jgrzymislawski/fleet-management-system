@@ -1,3 +1,4 @@
+from organizations.access import HasDriverAccess
 import logging
 
 from django.db import transaction
@@ -27,6 +28,7 @@ class DriverBulkUpdateView(
 ):
     permission_classes = [
         IsAuthenticated,
+        HasDriverAccess,
     ]
 
     def post(

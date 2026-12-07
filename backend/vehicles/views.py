@@ -1,3 +1,4 @@
+from organizations.access import has_driver_access
 from io import BytesIO
 from datetime import timedelta
 from decimal import Decimal, InvalidOperation
@@ -791,9 +792,7 @@ class VehicleViewSet(
                 )
             )
 
-        workbook = create_vehicle_workbook(
-            vehicles
-        )
+        workbook = create_vehicle_workbook(vehicles, include_drivers=has_driver_access(request.user))
 
         filename = (
             "flotish-pojazdy-"
@@ -858,11 +857,13 @@ class VehicleViewSet(
             )
         )
 
+        include_drivers = has_driver_access(request.user)
         pdf = create_vehicle_card_pdf(
             vehicle=vehicle,
             service_records=service_records,
             documents=documents,
-            assignments=assignments,
+            assignments=assignments if include_drivers else [],
+            include_drivers=include_drivers,
         )
 
         filename = (

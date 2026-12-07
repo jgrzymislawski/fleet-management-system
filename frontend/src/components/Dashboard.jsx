@@ -4,6 +4,7 @@ import Sidebar from "./sidebar/Sidebar";
 import apiClient from "../api/client";
 import { fetchAllPages } from "../api/pagination";
 import { useAuth } from "../context/AuthContext";
+import { canViewDrivers } from "../context/dataScope";
 
 function Dashboard({ onLogout }) {
   const navigate = useNavigate();
@@ -18,6 +19,7 @@ function Dashboard({ onLogout }) {
   const [error, setError] = useState("");
 
   const canViewDriverAlerts = user?.role === "admin";
+  const showDrivers = canViewDrivers(user);
 
   useEffect(() => {
     let isMounted = true;
@@ -29,7 +31,7 @@ function Dashboard({ onLogout }) {
       try {
         const [vehicles, drivers, documents] = await Promise.all([
           fetchAllPages(apiClient, "vehicles/"),
-          fetchAllPages(apiClient, "drivers/"),
+          showDrivers ? fetchAllPages(apiClient, "drivers/") : Promise.resolve([]),
           fetchAllPages(apiClient, "vehicle-documents/"),
         ]);
 
@@ -186,7 +188,7 @@ function Dashboard({ onLogout }) {
     return () => {
       isMounted = false;
     };
-  }, [canViewDriverAlerts]);
+  }, [canViewDriverAlerts, showDrivers]);
 
   const getVehicleStatusLabel = (status) => {
     switch (status) {
@@ -239,6 +241,7 @@ function Dashboard({ onLogout }) {
             </span>
           </button>
 
+          {showDrivers && (
           <button
             type="button"
             className="dashboard-card dashboard-card-button"
@@ -255,6 +258,7 @@ function Dashboard({ onLogout }) {
             </span>
           </button>
 
+          )}
           <button
             type="button"
             className="dashboard-card dashboard-card-button"

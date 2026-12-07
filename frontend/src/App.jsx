@@ -4,6 +4,7 @@ import HomePage from "./components/HomePage";
 import Login from "./components/Login";
 import useIdleLogout from "./hooks/useIdleLogout";
 import { useAuth } from "./context/AuthContext";
+import { canViewDrivers } from "./context/dataScope";
 import { logoutSession } from "./api/client";
 import "./App.css";
 
@@ -115,6 +116,10 @@ function App() {
     return element;
   };
 
+  const driverElement = (element) => protectedElement(
+    canViewDrivers(user) ? element : <Navigate to="/vehicles" replace />
+  );
+
   const adminElement = (element) => {
     if (loadingUser) {
       return <div className="dashboard-route-loading">Ładowanie...</div>;
@@ -192,22 +197,22 @@ function App() {
 
         <Route
           path="/drivers"
-          element={protectedElement(<DriversPage onLogout={handleLogout} />)}
+          element={driverElement(<DriversPage onLogout={handleLogout} />)}
         />
 
         <Route
           path="/drivers/add"
-          element={protectedElement(<AddDriverPage onLogout={handleLogout} />)}
+          element={driverElement(<AddDriverPage onLogout={handleLogout} />)}
         />
 
         <Route
           path="/drivers/:id/edit"
-          element={protectedElement(<EditDriverPage onLogout={handleLogout} />)}
+          element={driverElement(<EditDriverPage onLogout={handleLogout} />)}
         />
 
         <Route
           path="/drivers/:id"
-          element={protectedElement(
+          element={driverElement(
             <DriverDetailsPage onLogout={handleLogout} />,
           )}
         />

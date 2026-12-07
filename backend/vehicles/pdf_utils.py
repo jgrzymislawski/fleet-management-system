@@ -120,6 +120,7 @@ def create_vehicle_card_pdf(
     service_records,
     documents,
     assignments,
+    *, include_drivers=True,
 ):
     register_fonts()
 
@@ -265,7 +266,7 @@ def create_vehicle_card_pdf(
                 else "Bez przypisanej spółki"
             ),
             "Kierowca",
-            get_driver_name(vehicle),
+            get_driver_name(vehicle) if include_drivers else "Brak uprawnień",
         ],
     ]
 
@@ -551,7 +552,7 @@ def create_vehicle_card_pdf(
     else:
         story.append(
             Paragraph(
-                "Brak historii przypisań kierowców.",
+                "Brak historii przypisań kierowców." if include_drivers else "Brak uprawnień do historii przypisań.",
                 normal_style,
             )
         )

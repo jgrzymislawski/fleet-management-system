@@ -110,6 +110,7 @@ class DriverSecurityTests(
                     self.organization_a
                 ),
                 role="member",
+                driver_access="all",
             )
         )
 
@@ -120,6 +121,7 @@ class DriverSecurityTests(
                     self.organization_a
                 ),
                 role="member",
+                driver_access="all",
             )
         )
 
