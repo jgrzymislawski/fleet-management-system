@@ -253,8 +253,8 @@ def create_driver_import_template():
         (
             "Numer prawa jazdy",
             (
-                "Pole wymagane. "
-                "Numer musi być unikalny."
+                "Pole opcjonalne. "
+                "Podany numer musi być unikalny."
             ),
         ),
         (
@@ -285,7 +285,7 @@ def create_driver_import_template():
         (
             "Data zatrudnienia",
             (
-                "Format RRRR-MM-DD "
+                "Pole opcjonalne. Format RRRR-MM-DD "
                 "lub DD.MM.RRRR."
             ),
         ),

@@ -220,7 +220,7 @@ def create_driver_card_pdf(
         ],
         [
             "Numer prawa jazdy",
-            driver.license_number,
+            driver.license_number or "Nie podano",
             "Kategorie",
             get_categories(driver),
         ],

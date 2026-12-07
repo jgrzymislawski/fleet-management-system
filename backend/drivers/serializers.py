@@ -72,9 +72,7 @@ class DriverSerializer(
         value,
     ):
         if value is None:
-            raise serializers.ValidationError(
-                "Numer prawa jazdy jest wymagany."
-            )
+            return ""
 
         value = (
             str(value)
@@ -87,9 +85,7 @@ class DriverSerializer(
         )
 
         if not value:
-            raise serializers.ValidationError(
-                "Numer prawa jazdy jest wymagany."
-            )
+            return ""
 
         if len(value) > 30:
             raise serializers.ValidationError(
@@ -187,7 +183,7 @@ class DriverSerializer(
         self,
         value,
     ):
-        if value > timezone.localdate():
+        if value is not None and value > timezone.localdate():
             raise serializers.ValidationError(
                 (
                     "Data zatrudnienia nie może "

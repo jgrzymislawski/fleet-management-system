@@ -436,7 +436,7 @@ class DriverImportView(
                     )
 
                     if (
-                        license_key
+                        license_number and license_key
                         in seen_license_numbers
                     ):
                         raise ValueError(
@@ -448,12 +448,11 @@ class DriverImportView(
                             )
                         )
 
-                    seen_license_numbers.add(
-                        license_key
-                    )
+                    if license_number:
+                        seen_license_numbers.add(license_key)
 
                     if (
-                        Driver.active_objects
+                        license_number and Driver.active_objects
                         .filter(
                             organization=organization,
                             license_number__iexact=(
