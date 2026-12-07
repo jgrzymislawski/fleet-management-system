@@ -3,7 +3,7 @@ import logging
 from datetime import timedelta
 
 from django.core.mail import send_mail
-from django.core.management.base import BaseCommand
+from django.core.management.base import BaseCommand, CommandError
 from django.db import IntegrityError, transaction
 from django.utils import timezone
 
@@ -31,6 +31,7 @@ class Command(BaseCommand):
     help = "Wysyła powiadomienia e-mail o zbliżających się terminach."
 
     def handle(self, *args, **options):
+        self.failed_count = 0
         today = timezone.localdate()
         sent_count = 0
 
@@ -149,6 +150,11 @@ class Command(BaseCommand):
                         today=today,
                     )
                 )
+
+        if self.failed_count:
+            raise CommandError(
+                f"NOTIFICATIONS_FAILED: {self.failed_count}; sent: {sent_count}"
+            )
 
         self.stdout.write(
             self.style.SUCCESS(
@@ -650,7 +656,7 @@ class Command(BaseCommand):
             return False
 
         try:
-            send_mail(
+            delivered = send_mail(
                 subject=subject,
                 message=message,
                 from_email=None,
@@ -659,27 +665,25 @@ class Command(BaseCommand):
                 ],
                 fail_silently=False,
             )
+            if delivered != 1:
+                raise RuntimeError("Email backend did not accept the message")
 
             self.stdout.write(
                 self.style.SUCCESS(
                     (
-                        f"Wysłano {notification_type}: "
-                        f"{user.email} - "
-                        f"{vehicle.registration_number}"
+                        f"Wysłano powiadomienie ID={notification_log.pk}"
                     )
                 )
             )
 
             return True
 
-        except Exception:
-            logger.exception(
-                (
-                    "Błąd wysyłki powiadomienia %s "
-                    "do użytkownika %s."
-                ),
-                notification_type,
-                user.id,
+        except Exception as exc:
+            self.failed_count += 1
+            logger.error(
+                "Notification delivery failed (id=%s, error_type=%s)",
+                notification_log.pk,
+                type(exc).__name__,
             )
 
             self.release_notification(
@@ -730,6 +734,14 @@ class Command(BaseCommand):
             "Flotish"
         )
 
+        if notification_type == "medical_exam":
+            subject = "Flotish - przypomnienie o terminie"
+            message = (
+                "W Flotish zbliża się termin wymagający uwagi.\n"
+                "Zaloguj się do https://flotish.pl/, aby sprawdzić szczegóły.\n\n"
+                "Flotish"
+            )
+
         notification_log, created = (
             self.reserve_notification(
                 organization=organization,
@@ -750,7 +762,7 @@ class Command(BaseCommand):
             return False
 
         try:
-            send_mail(
+            delivered = send_mail(
                 subject=subject,
                 message=message,
                 from_email=None,
@@ -759,27 +771,25 @@ class Command(BaseCommand):
                 ],
                 fail_silently=False,
             )
+            if delivered != 1:
+                raise RuntimeError("Email backend did not accept the message")
 
             self.stdout.write(
                 self.style.SUCCESS(
                     (
-                        f"Wysłano {notification_type}: "
-                        f"{user.email} - "
-                        f"{driver_name}"
+                        f"Wysłano powiadomienie ID={notification_log.pk}"
                     )
                 )
             )
 
             return True
 
-        except Exception:
-            logger.exception(
-                (
-                    "Błąd wysyłki powiadomienia %s "
-                    "do użytkownika %s."
-                ),
-                notification_type,
-                user.id,
+        except Exception as exc:
+            self.failed_count += 1
+            logger.error(
+                "Notification delivery failed (id=%s, error_type=%s)",
+                notification_log.pk,
+                type(exc).__name__,
             )
 
             self.release_notification(
