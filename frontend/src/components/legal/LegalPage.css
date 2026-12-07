@@ -33,3 +33,17 @@
 .legal-document th, .legal-document td { border: 1px solid #D8D1CA; text-align: left; vertical-align: top; padding: 10px; }
 .legal-document th { background: #EEE8E2; }
 @media (max-width: 600px) { .legal-content { padding: 28px 0 40px; } }
+.legal-back {
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+.legal-back:hover {
+    color: #000000;
+    text-decoration: none;
+}
+
+.legal-back:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 4px;
+}
