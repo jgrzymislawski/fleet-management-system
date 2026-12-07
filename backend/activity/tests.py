@@ -376,3 +376,83 @@ class ActivitySecurityTests(
             ],
             "********",
         )
+
+    def test_driver_history_preserves_old_and_new_values(self):
+        from datetime import date
+        from drivers.models import Driver
+
+        with set_actor(self.admin_a):
+            driver = Driver.objects.create(
+                organization=self.organization_a,
+                first_name="Jan",
+                last_name="Testowy",
+                license_number="TEST-123",
+                phone_number="500123456",
+                hired_at=date(2025, 1, 1),
+                medical_exam_expiry_date=date(2027, 1, 1),
+            )
+            driver.phone_number = ""
+            driver.medical_exam_expiry_date = date(2028, 1, 1)
+            driver.save()
+
+        self.authenticate(self.admin_a)
+        response = self.client.get("/api/activity/?model=driver&action=update")
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(len(response.data["logs"]), 1)
+        entry = response.data["logs"][0]
+        self.assertEqual(entry["actor"]["id"], self.admin_a.pk)
+        changes = {item["field"]: item for item in entry["changes"]}
+        self.assertEqual(changes["phone_number"]["old"], "500123456")
+        self.assertEqual(changes["phone_number"]["new"], "")
+        self.assertEqual(changes["medical_exam_expiry_date"]["old"], "2027-01-01")
+        self.assertEqual(changes["medical_exam_expiry_date"]["new"], "2028-01-01")
+
+        self.authenticate(self.admin_b)
+        response = self.client.get("/api/activity/?page_size=100")
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertFalse(any(
+            log["model"] == "driver" and log["object_id"] == str(driver.pk)
+            for log in response.data["logs"]
+        ))
+
+    def test_password_not_recorded_on_user_save(self):
+        from django.contrib.contenttypes.models import ContentType
+
+        user = self.admin_a
+        with set_actor(user):
+            user.set_password("DifferentTestPassword123!")
+            user.email = "admin-a@example.invalid"
+            user.save()
+        logs = LogEntry.objects.filter(
+            content_type=ContentType.objects.get_for_model(User),
+            object_pk=str(user.pk),
+        )
+        self.assertTrue(logs.exists())
+        for entry in logs:
+            self.assertNotIn("password", entry.changes_dict)
+        self.assertTrue(any("email" in entry.changes_dict for entry in logs))
+
+    def test_activity_retention_dry_run_and_apply(self):
+        from datetime import timedelta
+        from io import StringIO
+        from django.contrib.contenttypes.models import ContentType
+        from django.core.management import call_command
+        from django.utils import timezone
+
+        entries = LogEntry.objects.filter(
+            content_type=ContentType.objects.get_for_model(Vehicle),
+        )
+        old = entries.get(object_pk=str(self.vehicle_a.pk))
+        recent = entries.get(object_pk=str(self.vehicle_b.pk))
+        LogEntry.objects.filter(pk=old.pk).update(timestamp=timezone.now() - timedelta(days=31))
+
+        output = StringIO()
+        call_command("purge_activity_logs", stdout=output)
+        self.assertIn("ACTIVITY_DRY_RUN_OK", output.getvalue())
+        self.assertTrue(LogEntry.objects.filter(pk=old.pk).exists())
+
+        output = StringIO()
+        call_command("purge_activity_logs", apply=True, stdout=output)
+        self.assertIn("ACTIVITY_RETENTION_OK", output.getvalue())
+        self.assertFalse(LogEntry.objects.filter(pk=old.pk).exists())
+        self.assertTrue(LogEntry.objects.filter(pk=recent.pk).exists())
