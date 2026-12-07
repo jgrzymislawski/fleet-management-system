@@ -75,6 +75,7 @@ function AddDriverPage({ onLogout }) {
       last_name: formData.last_name.trim(),
       license_number: formData.license_number.trim(),
       phone_number: formData.phone_number.trim(),
+      hired_at: formData.hired_at || null,
       license_expiry_date: formData.license_expiry_date || null,
       medical_exam_expiry_date: formData.medical_exam_expiry_date || null,
     };

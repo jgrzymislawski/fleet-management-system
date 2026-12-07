@@ -36,6 +36,8 @@ class Driver(models.Model):
 
     license_number = models.CharField(
         max_length=30,
+        blank=True,
+        default="",
     )
 
     license_categories = models.JSONField(
@@ -55,9 +57,11 @@ class Driver(models.Model):
 
     phone_number = models.CharField(
         max_length=20,
+        blank=True,
+        default="",
     )
 
-    hired_at = models.DateField()
+    hired_at = models.DateField(null=True, blank=True)
 
     is_deleted = models.BooleanField(
         default=False,
@@ -105,9 +109,7 @@ class Driver(models.Model):
                     "organization",
                     "license_number",
                 ],
-                condition=Q(
-                    is_deleted=False
-                ),
+                condition=Q(is_deleted=False) & ~Q(license_number=""),
                 name=(
                     "unique_active_driver_license_"
                     "per_organization"
@@ -131,14 +133,7 @@ class Driver(models.Model):
         *args,
         **kwargs,
     ):
-        if self.license_number:
-            self.license_number = (
-                str(
-                    self.license_number
-                )
-                .strip()
-                .upper()
-            )
+        self.license_number = str(self.license_number or "").strip().upper()
 
         self.full_clean()
 
@@ -222,7 +217,7 @@ class Driver(models.Model):
             .exists()
         )
 
-        if duplicate_exists:
+        if self.license_number and duplicate_exists:
             raise ValidationError(
                 {
                     "license_number": (

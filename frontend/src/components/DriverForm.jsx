@@ -83,7 +83,7 @@ function DriverForm({
           </div>
 
           <div className="driver-form-field">
-            <label htmlFor="phone_number">Numer telefonu *</label>
+            <label htmlFor="phone_number">Numer telefonu</label>
             <input
               id="phone_number"
               name="phone_number"
@@ -92,19 +92,17 @@ function DriverForm({
               value={formData.phone_number}
               onChange={onChange}
               autoComplete="tel"
-              required
             />
           </div>
 
           <div className="driver-form-field">
-            <label htmlFor="hired_at">Data zatrudnienia *</label>
+            <label htmlFor="hired_at">Data zatrudnienia</label>
             <input
               id="hired_at"
               name="hired_at"
               type="date"
               value={formData.hired_at}
               onChange={onChange}
-              required
             />
           </div>
         </div>
@@ -118,7 +116,7 @@ function DriverForm({
 
         <div className="driver-form-grid">
           <div className="driver-form-field">
-            <label htmlFor="license_number">Numer prawa jazdy *</label>
+            <label htmlFor="license_number">Numer prawa jazdy</label>
             <input
               id="license_number"
               name="license_number"
@@ -126,7 +124,6 @@ function DriverForm({
               maxLength={30}
               value={formData.license_number}
               onChange={onChange}
-              required
             />
           </div>
 

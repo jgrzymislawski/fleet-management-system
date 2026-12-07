@@ -332,6 +332,44 @@ class DriverSecurityTests(
             status.HTTP_201_CREATED,
         )
 
+    def test_minimal_driver_fields_and_restore(self):
+        self.authenticate(self.admin_a)
+        for name in ("Anna", "Piotr"):
+            response = self.client.post(
+                "/api/drivers/",
+                {"first_name": name, "last_name": "Test"},
+                format="json",
+            )
+            self.assertEqual(response.status_code, status.HTTP_201_CREATED, response.data)
+            self.assertEqual(response.data["license_number"], "")
+            self.assertEqual(response.data["phone_number"], "")
+            self.assertIsNone(response.data["hired_at"])
+        driver = Driver.active_objects.get(organization=self.organization_a, first_name="Anna")
+        driver.soft_delete()
+        driver.restore()
+        self.assertFalse(driver.is_deleted)
+
+    def test_import_two_drivers_without_optional_values(self):
+        from io import BytesIO
+        from django.core.files.uploadedfile import SimpleUploadedFile
+        from openpyxl import Workbook
+        from .import_utils import DRIVER_IMPORT_HEADERS
+
+        self.authenticate(self.admin_a)
+        workbook = Workbook()
+        workbook.active.append(DRIVER_IMPORT_HEADERS)
+        workbook.active.append(["Anna", "Import"])
+        workbook.active.append(["Piotr", "Import"])
+        stream = BytesIO()
+        workbook.save(stream)
+        upload = SimpleUploadedFile(
+            "drivers.xlsx", stream.getvalue(),
+            content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        )
+        response = self.client.post("/api/drivers/import/", {"file": upload}, format="multipart")
+        self.assertEqual(response.status_code, status.HTTP_200_OK, response.data)
+        self.assertEqual(response.data["imported"], 2, response.data)
+
     def test_invalid_license_category_is_rejected(
         self,
     ):
