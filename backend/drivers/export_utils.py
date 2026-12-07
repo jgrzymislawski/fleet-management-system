@@ -36,7 +36,7 @@ def get_license_categories(driver):
     return ", ".join(categories)
 
 
-def create_driver_workbook(drivers):
+def create_driver_workbook(drivers, *, include_medical=True):
     workbook = Workbook()
 
     worksheet = workbook.active
@@ -79,7 +79,7 @@ def create_driver_workbook(drivers):
                 )
             ),
             driver.license_expiry_date,
-            driver.medical_exam_expiry_date,
+            driver.medical_exam_expiry_date if include_medical else None,
             sanitize_spreadsheet_value(
                 driver.phone_number or ""
             ),

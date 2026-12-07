@@ -1,9 +1,12 @@
 import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import "./Sidebar.css";
+import { useAuth } from "../../context/AuthContext";
+import { canViewDrivers } from "../../context/dataScope";
 
 function Sidebar({ onLogout }) {
   const navigate = useNavigate();
+  const { user } = useAuth();
   const location = useLocation();
 
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -116,13 +119,9 @@ function Sidebar({ onLogout }) {
               Pojazdy
             </button>
 
-            <button
-              type="button"
-              className={getItemClassName("/drivers")}
-              onClick={() => handleNavigate("/drivers")}
-            >
-              Kierowcy
-            </button>
+            {canViewDrivers(user) && (
+              <button type="button" className={getItemClassName("/drivers")} onClick={() => handleNavigate("/drivers")}>Kierowcy</button>
+            )}
 
             <button
               type="button"

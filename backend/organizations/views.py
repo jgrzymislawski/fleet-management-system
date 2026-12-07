@@ -138,6 +138,8 @@ class CurrentUserView(
                     ),
                     "organization": None,
                     "role": None,
+                    "driver_access": "all" if request.user.is_superuser else "vehicles",
+                    "can_view_medical_dates": bool(request.user.is_superuser),
                     "companies": [],
                 }
             )
@@ -221,6 +223,8 @@ class CurrentUserView(
                 "role": (
                     membership.role
                 ),
+                "driver_access": "all" if membership.role == "admin" else membership.driver_access,
+                "can_view_medical_dates": membership.role == "admin" or (membership.driver_access == "all" and membership.can_view_medical_dates),
                 "companies": (
                     company_data
                 ),

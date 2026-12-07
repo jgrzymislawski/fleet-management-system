@@ -1,3 +1,5 @@
+from collections.abc import Mapping
+from organizations.access import has_driver_access
 import mimetypes
 import re
 from pathlib import Path
@@ -47,6 +49,21 @@ class VehicleSerializer(
             "is_deleted",
             "deleted_at",
         ]
+
+    def get_fields(self):
+        fields = super().get_fields()
+        request = self.context.get("request")
+        if request is not None and not has_driver_access(request.user):
+            fields.pop("driver", None)
+            fields.pop("driver_name", None)
+        return fields
+
+    def to_internal_value(self, data):
+        request = self.context.get("request")
+        if request is not None and not has_driver_access(request.user) and isinstance(data, Mapping) and ({"driver", "driver_name"} & data.keys()):
+            from rest_framework.exceptions import PermissionDenied
+            raise PermissionDenied("Brak dostępu do przypisań kierowców.")
+        return super().to_internal_value(data)
 
     def validate_brand(
         self,

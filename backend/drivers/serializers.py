@@ -1,3 +1,5 @@
+from collections.abc import Mapping
+from organizations.access import has_medical_access
 from django.utils import timezone
 from rest_framework import serializers
 
@@ -36,6 +38,20 @@ class DriverSerializer(
             "is_deleted",
             "deleted_at",
         ]
+
+    def get_fields(self):
+        fields = super().get_fields()
+        request = self.context.get("request")
+        if request is not None and not has_medical_access(request.user):
+            fields.pop("medical_exam_expiry_date", None)
+        return fields
+
+    def to_internal_value(self, data):
+        request = self.context.get("request")
+        if request is not None and not has_medical_access(request.user) and isinstance(data, Mapping) and "medical_exam_expiry_date" in data:
+            from rest_framework.exceptions import PermissionDenied
+            raise PermissionDenied("Brak dostępu do terminów badań.")
+        return super().to_internal_value(data)
 
     def validate_first_name(
         self,

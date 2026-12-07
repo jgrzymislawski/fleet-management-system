@@ -3,6 +3,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import Sidebar from "./sidebar/Sidebar";
 import apiClient from "../api/client";
 import { useAuth } from "../context/AuthContext";
+import { canViewMedicalDates } from "../context/dataScope";
 import { fetchAllPages } from "../api/pagination";
 import "./DriverDetailsPage.css";
 
@@ -425,6 +426,7 @@ function DriverDetailsPage({ onLogout }) {
               </span>
             </div>
 
+            {canViewMedicalDates(user) && (
             <div className="driver-detail">
               <span className="driver-detail-label">
                 Badania lekarskie ważne do
@@ -440,6 +442,7 @@ function DriverDetailsPage({ onLogout }) {
                 {medicalStatus.text}
               </span>
             </div>
+            )}
           </div>
         </div>
 

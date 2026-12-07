@@ -131,6 +131,10 @@ class OrganizationMembership(models.Model):
         default="member",
     )
 
+    DRIVER_ACCESS_CHOICES = [("vehicles", "Tylko pojazdy"), ("all", "Pojazdy i kierowcy")]
+    driver_access = models.CharField(max_length=20, choices=DRIVER_ACCESS_CHOICES, default="vehicles")
+    can_view_medical_dates = models.BooleanField(default=False)
+
     created_at = models.DateTimeField(
         auto_now_add=True,
     )

@@ -82,6 +82,8 @@ class AdminUserSerializer(
             "email",
             "is_active",
             "role",
+            "driver_access",
+            "can_view_medical_dates",
             "companies",
         ]
 
@@ -176,6 +178,9 @@ class AdminUserCreateSerializer(
         ),
         default="member",
     )
+
+    driver_access = serializers.ChoiceField(choices=OrganizationMembership.DRIVER_ACCESS_CHOICES, default="vehicles")
+    can_view_medical_dates = serializers.BooleanField(default=False)
 
     companies = serializers.ListField(
         child=serializers.DictField(),
@@ -443,6 +448,8 @@ class AdminUserCreateSerializer(
                 user=user,
                 organization=organization,
                 role=role,
+                driver_access="all" if role == "admin" else validated_data.get("driver_access", "vehicles"),
+                can_view_medical_dates=bool(role == "member" and validated_data.get("driver_access", "vehicles") == "all" and validated_data.get("can_view_medical_dates", False)),
             )
         )
 
@@ -495,6 +502,9 @@ class AdminUserUpdateSerializer(
         ),
         required=False,
     )
+
+    driver_access = serializers.ChoiceField(choices=OrganizationMembership.DRIVER_ACCESS_CHOICES, required=False)
+    can_view_medical_dates = serializers.BooleanField(required=False)
 
     companies = serializers.ListField(
         child=serializers.DictField(),
@@ -720,12 +730,9 @@ class AdminUserUpdateSerializer(
         )
 
         membership.role = role
-
-        membership.save(
-            update_fields=[
-                "role",
-            ]
-        )
+        membership.driver_access = "all" if role == "admin" else validated_data.get("driver_access", membership.driver_access if old_role != "admin" else "vehicles")
+        membership.can_view_medical_dates = bool(role == "member" and membership.driver_access == "all" and validated_data.get("can_view_medical_dates", membership.can_view_medical_dates if old_role != "admin" else False))
+        membership.save(update_fields=["role", "driver_access", "can_view_medical_dates"])
 
         if role == "admin":
             CompanyAccess.objects.filter(

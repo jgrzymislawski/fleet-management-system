@@ -1,3 +1,4 @@
+from organizations.access import HasDriverAccess
 import logging
 
 from django.db import IntegrityError, transaction
@@ -85,6 +86,7 @@ class DriverImportTemplateView(
 ):
     permission_classes = [
         IsAuthenticated,
+        HasDriverAccess,
     ]
 
     def get(
@@ -119,6 +121,7 @@ class DriverImportView(
 ):
     permission_classes = [
         IsAuthenticated,
+        HasDriverAccess,
     ]
 
     def post(

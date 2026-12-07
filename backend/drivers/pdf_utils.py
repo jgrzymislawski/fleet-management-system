@@ -94,6 +94,7 @@ def get_vehicle_name(assignment):
 def create_driver_card_pdf(
     driver,
     assignments,
+    *, include_medical=True,
 ):
     register_fonts()
 
@@ -232,7 +233,7 @@ def create_driver_card_pdf(
             "Badania ważne do",
             format_date(
                 driver.medical_exam_expiry_date
-            ),
+            ) if include_medical else "Brak uprawnień",
         ],
     ]
 

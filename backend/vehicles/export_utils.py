@@ -24,7 +24,7 @@ def get_company_name(vehicle):
     return "Brak"
 
 
-def create_vehicle_workbook(vehicles):
+def create_vehicle_workbook(vehicles, *, include_drivers=True):
     workbook = Workbook()
 
     worksheet = workbook.active
@@ -73,7 +73,7 @@ def create_vehicle_workbook(vehicles):
             vehicle.get_status_display(),
             get_company_name(vehicle),
             vehicle.branch or "",
-            get_driver_name(vehicle),
+            get_driver_name(vehicle) if include_drivers else "",
             vehicle.inspection_expiry_date,
             vehicle.insurance_expiry_date,
         ])

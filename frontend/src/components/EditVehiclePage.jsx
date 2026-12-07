@@ -5,6 +5,7 @@ import VehicleForm from "./VehicleForm";
 import apiClient from "../api/client";
 import { fetchAllPages } from "../api/pagination";
 import { useAuth } from "../context/AuthContext";
+import { canViewDrivers } from "../context/dataScope";
 import "./AddVehiclePage.css";
 
 function EditVehiclePage({ onLogout }) {
@@ -47,7 +48,7 @@ function EditVehiclePage({ onLogout }) {
         const [vehicleResponse, driversData, companiesResponse] =
           await Promise.all([
             apiClient.get(`vehicles/${id}/`),
-            fetchAllPages(apiClient, "drivers/"),
+            canViewDrivers(user) ? fetchAllPages(apiClient, "drivers/") : Promise.resolve([]),
             apiClient.get("companies/"),
           ]);
 
@@ -182,6 +183,11 @@ function EditVehiclePage({ onLogout }) {
       branch: formData.branch.trim(),
     };
 
+    if (!canViewDrivers(user)) {
+      delete dataToSend.driver;
+      delete dataToSend.driver_name;
+    }
+
     try {
       setSubmitting(true);
       await apiClient.put(`vehicles/${id}/`, dataToSend);
@@ -223,6 +229,7 @@ function EditVehiclePage({ onLogout }) {
           submitText="Zapisz zmiany"
           error={error}
           drivers={drivers}
+          showDrivers={canViewDrivers(user)}
           companies={companies}
           allowEmptyCompany={user?.role === "admin"}
           submitting={submitting}

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import apiClient from "../api/client";
 import { useAuth } from "../context/AuthContext";
+import { canViewMedicalDates } from "../context/dataScope";
 import DriverImportModal from "./DriverImportModal";
 import "./DriverList.css";
 
@@ -28,6 +29,7 @@ function DriverList() {
   const navigate = useNavigate();
   const { user } = useAuth();
   const canManageDrivers = user?.role === "admin";
+  const showMedical = canViewMedicalDates(user);
 
   const buildDriverParams = (page = currentPage) => {
     const params = {
@@ -41,7 +43,7 @@ function DriverList() {
       params.search = search;
     }
 
-    if (sortField) {
+    if (sortField && (sortField !== "medical_exam_expiry_date" || showMedical)) {
       params.ordering = sortDirection === "desc" ? `-${sortField}` : sortField;
     }
 
@@ -87,7 +89,7 @@ function DriverList() {
     return () => {
       window.clearTimeout(timeoutId);
     };
-  }, [currentPage, searchText, sortField, sortDirection]);
+  }, [currentPage, searchText, sortField, sortDirection, showMedical]);
 
   useEffect(() => {
     const handleClickOutside = (event) => {
@@ -621,6 +623,7 @@ function DriverList() {
                 sortField === field ? "drivers-sort-active" : ""
               }`}
               key={field}
+              disabled={field === "medical_exam_expiry_date" && !showMedical}
               onClick={() => handleSort(field)}
             >
               {label}
@@ -683,6 +686,7 @@ function DriverList() {
                   </span>
                 </div>
 
+                {showMedical ? (
                 <div className="driver-expiry-cell">
                   <span
                     className={`driver-expiry-badge ${medicalStatus.className}`}
@@ -694,6 +698,8 @@ function DriverList() {
                     {formatDate(driver.medical_exam_expiry_date)}
                   </span>
                 </div>
+
+                ) : <span>Brak dostępu</span>}
 
                 <span>{driver.phone_number || "Nie podano"}</span>
 

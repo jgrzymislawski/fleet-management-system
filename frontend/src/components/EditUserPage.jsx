@@ -16,6 +16,8 @@ function EditUserPage({ onLogout }) {
     email: "",
     is_active: true,
     role: "member",
+    driver_access: "vehicles",
+    can_view_medical_dates: false,
     companies: [],
   });
   const [loading, setLoading] = useState(true);
@@ -62,6 +64,8 @@ function EditUserPage({ onLogout }) {
           email: editedUser.email || "",
           is_active: Boolean(editedUser.is_active),
           role: editedUser.role || "member",
+          driver_access: editedUser.driver_access || "all",
+          can_view_medical_dates: Boolean(editedUser.can_view_medical_dates),
           companies:
             editedUser.role === "member"
               ? (editedUser.companies || []).map((company) => ({
@@ -192,6 +196,8 @@ function EditUserPage({ onLogout }) {
         email: formData.email.trim(),
         is_active: formData.is_active,
         role: formData.role,
+        driver_access: formData.role === "admin" ? "all" : formData.driver_access,
+        can_view_medical_dates: formData.role === "member" && formData.driver_access === "all" && formData.can_view_medical_dates,
         companies: formData.role === "admin" ? [] : formData.companies,
       });
 
@@ -314,6 +320,22 @@ function EditUserPage({ onLogout }) {
               <div className="add-user-admin-info">
                 Edytujesz własne konto. Nie możesz dezaktywować swojego konta
                 ani odebrać sobie roli administratora.
+              </div>
+            )}
+
+            {formData.role === "member" && (
+              <div className="add-user-field" style={{marginBottom: "16px"}}>
+                <label htmlFor="driver_access">Zakres dostępu</label>
+                <select id="driver_access" name="driver_access" value={formData.driver_access} onChange={(e) => setFormData((previous) => ({...previous, driver_access: e.target.value, can_view_medical_dates: false}))}>
+                  <option value="vehicles">Tylko pojazdy</option>
+                  <option value="all">Pojazdy i kierowcy</option>
+                </select>
+                {formData.driver_access === "all" && (
+                  <label style={{display: "flex", alignItems: "center", gap: "8px", marginTop: "10px"}}>
+                    <input type="checkbox" style={{width: "auto"}} checked={formData.can_view_medical_dates} onChange={(e) => setFormData((previous) => ({...previous, can_view_medical_dates: e.target.checked}))} />
+                    Dostęp do terminów badań lekarskich (tylko osoby upoważnione)
+                  </label>
+                )}
               </div>
             )}
 

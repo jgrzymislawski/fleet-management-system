@@ -1,3 +1,4 @@
+from organizations.access import HasDriverAccess, has_medical_access
 import re
 from io import BytesIO
 
@@ -131,6 +132,7 @@ class DriverViewSet(
     serializer_class = DriverSerializer
     permission_classes = [
         IsAuthenticated,
+        HasDriverAccess,
     ]
     pagination_class = DriverPagination
 
@@ -234,6 +236,9 @@ class DriverViewSet(
             if descending
             else ordering
         )
+
+        if ordering_key == "medical_exam_expiry_date" and not has_medical_access(user):
+            raise PermissionDenied("Brak dostępu do terminów badań.")
 
         fields = ordering_map.get(
             ordering_key
@@ -369,9 +374,7 @@ class DriverViewSet(
             )
 
         workbook = (
-            create_driver_workbook(
-                drivers
-            )
+            create_driver_workbook(drivers, include_medical=has_medical_access(request.user))
         )
 
         output = BytesIO()
@@ -450,9 +453,15 @@ class DriverViewSet(
             )
         )
 
+        membership = get_membership(request.user)
+        if membership is not None and membership.role != "admin":
+            from vehicles.access import get_accessible_vehicles
+            assignments = assignments.filter(vehicle__in=get_accessible_vehicles(request.user))
+
         pdf = create_driver_card_pdf(
             driver=driver,
             assignments=assignments,
+            include_medical=has_medical_access(request.user),
         )
 
         first_name = sanitize_filename_part(
@@ -710,6 +719,7 @@ class DriverVehicleAssignmentViewSet(
 
     permission_classes = [
         IsAuthenticated,
+        HasDriverAccess,
     ]
     pagination_class = (
         DriverVehicleAssignmentPagination

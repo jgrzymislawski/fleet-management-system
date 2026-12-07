@@ -16,6 +16,8 @@ function AddUserPage({ onLogout }) {
     password: "",
     confirm_password: "",
     role: "member",
+    driver_access: "vehicles",
+    can_view_medical_dates: false,
     companies: [],
   });
   const [loadingCompanies, setLoadingCompanies] = useState(true);
@@ -183,6 +185,8 @@ function AddUserPage({ onLogout }) {
         password: formData.password,
         confirm_password: formData.confirm_password,
         role: formData.role,
+        driver_access: formData.role === "admin" ? "all" : formData.driver_access,
+        can_view_medical_dates: formData.role === "member" && formData.driver_access === "all" && formData.can_view_medical_dates,
         companies: formData.role === "admin" ? [] : formData.companies,
       });
 
@@ -309,6 +313,22 @@ function AddUserPage({ onLogout }) {
                 </select>
               </div>
             </div>
+
+            {formData.role === "member" && (
+              <div className="add-user-field" style={{marginBottom: "16px"}}>
+                <label htmlFor="driver_access">Zakres dostępu</label>
+                <select id="driver_access" name="driver_access" value={formData.driver_access} onChange={(e) => setFormData((previous) => ({...previous, driver_access: e.target.value, can_view_medical_dates: false}))}>
+                  <option value="vehicles">Tylko pojazdy</option>
+                  <option value="all">Pojazdy i kierowcy</option>
+                </select>
+                {formData.driver_access === "all" && (
+                  <label style={{display: "flex", alignItems: "center", gap: "8px", marginTop: "10px"}}>
+                    <input type="checkbox" style={{width: "auto"}} checked={formData.can_view_medical_dates} onChange={(e) => setFormData((previous) => ({...previous, can_view_medical_dates: e.target.checked}))} />
+                    Dostęp do terminów badań lekarskich (tylko osoby upoważnione)
+                  </label>
+                )}
+              </div>
+            )}
 
             {formData.role === "member" && (
               <div className="add-user-companies">

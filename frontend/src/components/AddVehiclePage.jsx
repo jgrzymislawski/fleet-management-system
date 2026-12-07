@@ -5,6 +5,7 @@ import VehicleForm from "./VehicleForm";
 import apiClient from "../api/client";
 import { fetchAllPages } from "../api/pagination";
 import { useAuth } from "../context/AuthContext";
+import { canViewDrivers } from "../context/dataScope";
 import "./AddVehiclePage.css";
 
 function AddVehiclePage({ onLogout }) {
@@ -54,7 +55,7 @@ function AddVehiclePage({ onLogout }) {
         setLoadingFormData(true);
 
         const [driversData, companiesResponse] = await Promise.all([
-          fetchAllPages(apiClient, "drivers/"),
+          canViewDrivers(user) ? fetchAllPages(apiClient, "drivers/") : Promise.resolve([]),
           apiClient.get("companies/"),
         ]);
 
@@ -164,6 +165,11 @@ function AddVehiclePage({ onLogout }) {
       branch: formData.branch.trim(),
     };
 
+    if (!canViewDrivers(user)) {
+      delete dataToSend.driver;
+      delete dataToSend.driver_name;
+    }
+
     try {
       setSubmitting(true);
       await apiClient.post("vehicles/", dataToSend);
@@ -207,6 +213,7 @@ function AddVehiclePage({ onLogout }) {
           submitText="Dodaj pojazd"
           error={error}
           drivers={drivers}
+          showDrivers={canViewDrivers(user)}
           companies={companies}
           allowEmptyCompany={user?.role === "admin"}
           submitting={submitting}
