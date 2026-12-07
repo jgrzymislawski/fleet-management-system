@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import Navbar from "./navbar/Navbar";
 import Footer from "./footer/Footer";
 import apiClient from "../api/client";
@@ -170,6 +171,14 @@ function JoinPage() {
               {success && <p className="join-success">{success}</p>}
 
               {error && <p className="join-error">{error}</p>}
+
+              <p className="join-privacy-notice">
+                Administratorem danych z formularza jest Jakub Grzymisławski
+                (Flotish). Dane wykorzystujemy do obsługi zgłoszenia i kontaktu
+                w sprawie usługi. Szczegóły, w tym informacje o Twoich prawach,
+                znajdziesz w <Link to="/polityka-prywatnosci" target="_blank" rel="noopener noreferrer">polityce prywatności (nowa karta)</Link>.
+                Nie przesyłaj w formularzu danych kierowców ani dokumentacji medycznej.
+              </p>
 
               <button className="join-submit" type="submit" disabled={sending}>
                 {sending ? "Wysyłanie..." : "Wyślij zgłoszenie"}
