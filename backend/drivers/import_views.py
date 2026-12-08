@@ -13,7 +13,10 @@ from rest_framework.views import APIView
 
 from auditlog.context import set_actor
 
-from config.spreadsheet_security import validate_xlsx_archive
+from config.spreadsheet_security import (
+    read_bounded_worksheet,
+    validate_xlsx_archive,
+)
 from organizations.models import OrganizationMembership
 
 from .import_utils import (
@@ -224,20 +227,15 @@ class DriverImportView(
                 keep_links=False,
             )
 
-            worksheet = workbook.active
+            try:
+                rows = read_bounded_worksheet(workbook.active)
+            except ValueError as exc:
+                return Response(
+                    {"detail": str(exc)},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
 
-            headers = [
-                normalize_text(
-                    cell.value
-                )
-                for cell
-                in next(
-                    worksheet.iter_rows(
-                        min_row=1,
-                        max_row=1,
-                    )
-                )
-            ]
+            headers = [normalize_text(value) for value in rows[0]]
 
             received_headers = [
                 header
@@ -319,10 +317,7 @@ class DriverImportView(
                 row_number,
                 row,
             ) in enumerate(
-                worksheet.iter_rows(
-                    min_row=2,
-                    values_only=True,
-                ),
+                rows[1:],
                 start=2,
             ):
                 if all(

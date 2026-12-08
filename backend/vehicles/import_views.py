@@ -10,7 +10,10 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from config.spreadsheet_security import validate_xlsx_archive
+from config.spreadsheet_security import (
+    read_bounded_worksheet,
+    validate_xlsx_archive,
+)
 from organizations.models import Company
 
 from .models import Vehicle
@@ -170,6 +173,7 @@ class VehicleImportView(APIView):
                 ),
             )
 
+        workbook = None
         try:
             validate_xlsx_archive(uploaded_file)
             workbook = load_workbook(
@@ -178,47 +182,23 @@ class VehicleImportView(APIView):
                 read_only=True,
                 keep_links=False,
             )
-
+            try:
+                rows = read_bounded_worksheet(workbook.active)
+            except ValueError as exc:
+                return Response(
+                    {"detail": str(exc)},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
         except Exception:
             return Response(
-                {
-                    "detail": (
-                        "Nie udało się odczytać "
-                        "pliku XLSX."
-                    )
-                },
-                status=(
-                    status.HTTP_400_BAD_REQUEST
-                ),
+                {"detail": "Nie udało się odczytać pliku XLSX."},
+                status=status.HTTP_400_BAD_REQUEST,
             )
+        finally:
+            if workbook is not None:
+                workbook.close()
 
-        worksheet = workbook.active
-
-        max_rows = 5001
-
-        if worksheet.max_row and worksheet.max_row > max_rows:
-            workbook.close()
-
-            return Response(
-                {
-                    "detail": (
-                        "Plik zawiera zbyt wiele wierszy. "
-                        "Jednorazowo można importować "
-                        "maksymalnie 5000 pojazdów."
-                    )
-                },
-                status=(
-                    status.HTTP_400_BAD_REQUEST
-                ),
-            )
-
-        headers = [
-            normalize_text(
-                cell.value
-            )
-            for cell
-            in worksheet[1]
-        ]
+        headers = [normalize_text(value) for value in rows[0]]
 
         received_headers = [
             header
@@ -298,10 +278,7 @@ class VehicleImportView(APIView):
             row_number,
             row,
         ) in enumerate(
-            worksheet.iter_rows(
-                min_row=2,
-                values_only=True,
-            ),
+            rows[1:],
             start=2,
         ):
             if all(
@@ -703,8 +680,6 @@ class VehicleImportView(APIView):
                         "type": "validation",
                     }
                 )
-
-        workbook.close()
 
         return Response(
             {
