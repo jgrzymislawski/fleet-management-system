@@ -370,6 +370,7 @@ function ServiceHistoryPage({ onLogout }) {
               <input
                 className="service-history-search"
                 type="search"
+                aria-label="Szukaj w historii serwisowej"
                 value={searchText}
                 onChange={(event) => {
                   setCurrentPage(1);
@@ -395,6 +396,7 @@ function ServiceHistoryPage({ onLogout }) {
 
             <select
               className="service-history-vehicle-filter"
+              aria-label="Filtruj historię według pojazdu"
               value={selectedVehicle}
               onChange={(event) => {
                 setCurrentPage(1);

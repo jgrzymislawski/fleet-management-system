@@ -19,6 +19,7 @@ export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [loadingUser, setLoadingUser] = useState(true);
   const requestIdRef = useRef(0);
+  const restorePromiseRef = useRef(null);
 
   const clearUser = useCallback(() => {
     requestIdRef.current += 1;
@@ -49,10 +50,11 @@ export function AuthProvider({ children }) {
     }
   }, []);
 
-  useEffect(() => {
-    let active = true;
+  const restoreSession = useCallback(() => {
+    if (restorePromiseRef.current) return restorePromiseRef.current;
 
-    const restoreSession = async () => {
+    const requestId = requestIdRef.current;
+    restorePromiseRef.current = (async () => {
       if (wasExplicitlySignedOut()) {
         clearUser();
         return;
@@ -60,13 +62,16 @@ export function AuthProvider({ children }) {
 
       try {
         await refreshAccessToken();
-        if (!active) return;
-        await loadUser();
+        if (requestId === requestIdRef.current) await loadUser();
       } catch {
-        if (active) clearUser();
+        if (requestId === requestIdRef.current) clearUser();
       }
-    };
+    })();
 
+    return restorePromiseRef.current;
+  }, [clearUser, loadUser]);
+
+  useEffect(() => {
     const onSessionExpired = () => {
       clearUser();
     };
@@ -80,15 +85,11 @@ export function AuthProvider({ children }) {
 
     window.addEventListener("flotivo:session-expired", onSessionExpired);
     window.addEventListener("storage", onStorage);
-    void restoreSession();
-
     return () => {
-      active = false;
-      requestIdRef.current += 1;
       window.removeEventListener("flotivo:session-expired", onSessionExpired);
       window.removeEventListener("storage", onStorage);
     };
-  }, [clearUser, loadUser]);
+  }, [clearUser]);
 
   const isOrganizationAdmin = useCallback(() => user?.role === "admin", [user]);
 
@@ -122,6 +123,7 @@ export function AuthProvider({ children }) {
     () => ({
       user,
       loadingUser,
+      restoreSession,
       loadUser,
       clearUser,
       isOrganizationAdmin,
@@ -131,6 +133,7 @@ export function AuthProvider({ children }) {
     [
       user,
       loadingUser,
+      restoreSession,
       loadUser,
       clearUser,
       isOrganizationAdmin,

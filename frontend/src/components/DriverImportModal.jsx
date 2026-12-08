@@ -4,6 +4,7 @@ import "./DriverImportModal.css";
 
 function DriverImportModal({ onClose, onImported }) {
   const fileInputRef = useRef(null);
+  const dialogRef = useRef(null);
 
   const [selectedFile, setSelectedFile] = useState(null);
   const [importing, setImporting] = useState(false);
@@ -14,18 +15,10 @@ function DriverImportModal({ onClose, onImported }) {
   const busy = importing || downloadingTemplate;
 
   useEffect(() => {
-    const handleEscape = (event) => {
-      if (event.key === "Escape" && !busy) {
-        onClose();
-      }
-    };
-
-    document.addEventListener("keydown", handleEscape);
-
-    return () => {
-      document.removeEventListener("keydown", handleEscape);
-    };
-  }, [busy, onClose]);
+    const dialog = dialogRef.current;
+    dialog.showModal();
+    return () => dialog.close();
+  }, []);
 
   const getFilename = (response, fallbackFilename) => {
     const contentDisposition = response.headers?.["content-disposition"];
@@ -186,20 +179,29 @@ function DriverImportModal({ onClose, onImported }) {
     }
   };
 
+  const closeDialog = () => {
+    dialogRef.current.close();
+    onClose();
+  };
+
   const handleOverlayClick = (event) => {
     if (event.target === event.currentTarget && !busy) {
-      onClose();
+      closeDialog();
     }
   };
 
   return (
-    <div className="driver-import-overlay" onMouseDown={handleOverlayClick}>
-      <div
-        className="driver-import-modal"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="driver-import-title"
-      >
+    <dialog
+      ref={dialogRef}
+      className="driver-import-overlay"
+      aria-labelledby="driver-import-title"
+      onMouseDown={handleOverlayClick}
+      onCancel={(event) => {
+        event.preventDefault();
+        if (!busy) closeDialog();
+      }}
+    >
+      <div className="driver-import-modal">
         <div className="driver-import-header">
           <div>
             <h2 id="driver-import-title">Import kierowców</h2>
@@ -209,7 +211,7 @@ function DriverImportModal({ onClose, onImported }) {
           <button
             type="button"
             className="driver-import-close"
-            onClick={onClose}
+            onClick={closeDialog}
             disabled={busy}
             aria-label="Zamknij"
           >
@@ -321,7 +323,7 @@ function DriverImportModal({ onClose, onImported }) {
           <button
             type="button"
             className="driver-import-cancel"
-            onClick={onClose}
+            onClick={closeDialog}
             disabled={busy}
           >
             Zamknij
@@ -337,7 +339,7 @@ function DriverImportModal({ onClose, onImported }) {
           </button>
         </div>
       </div>
-    </div>
+    </dialog>
   );
 }
 

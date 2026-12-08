@@ -13,7 +13,7 @@
   margin: 0;
   font-size: 14px;
   font-weight: 300;
-  color: #777777;
+  color: #686868;
 }
 
 .reports-error {
@@ -29,7 +29,7 @@
 .reports-loading {
   padding: 20px 0;
   font-size: 13px;
-  color: #777777;
+  color: #686868;
 }
 
 .reports-section {
@@ -50,7 +50,7 @@
 .reports-section-header p {
   margin: 0;
   font-size: 13px;
-  color: #777777;
+  color: #686868;
 }
 
 .reports-grid {
@@ -95,7 +95,7 @@
   margin: 0 0 20px;
   font-size: 13px;
   line-height: 1.6;
-  color: #777777;
+  color: #686868;
 }
 
 .report-card button {
@@ -157,7 +157,7 @@
 .report-generator-header p {
   margin: 0;
   font-size: 13px;
-  color: #777777;
+  color: #686868;
 }
 
 .report-generator-grid {

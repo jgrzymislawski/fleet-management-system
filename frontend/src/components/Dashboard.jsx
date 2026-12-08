@@ -296,7 +296,7 @@ function Dashboard({ onLogout }) {
 
         <section className="dashboard-recent">
           <div className="dashboard-section-header">
-            <h2>Ostatnio dodane pojazdy</h2>
+            <h2 id="dashboard-recent-vehicles">Ostatnio dodane pojazdy</h2>
 
             <span>
               {isLoading
@@ -305,7 +305,12 @@ function Dashboard({ onLogout }) {
             </span>
           </div>
 
-          <div className="dashboard-table">
+          <div
+            className="dashboard-table"
+            role="region"
+            aria-labelledby="dashboard-recent-vehicles"
+            tabIndex={0}
+          >
             <div className="dashboard-table-header">
               <span>Pojazd</span>
               <span>Numer rejestracyjny</span>

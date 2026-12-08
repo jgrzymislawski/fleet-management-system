@@ -122,7 +122,7 @@
   padding: 0;
   border: none;
   background: transparent;
-  color: #777777;
+  color: #686868;
   font-size: 22px;
   line-height: 1;
   cursor: pointer;
@@ -135,7 +135,7 @@
 .drivers-results-info {
   margin-bottom: 15px;
   font-size: 12px;
-  color: #777777;
+  color: #686868;
 }
 
 .drivers-table {
@@ -300,7 +300,7 @@
 
 .driver-expiry-warning {
   background-color: #F4EBCF;
-  color: #8A6D1D;
+  color: #765A13;
 }
 
 .driver-expiry-valid {
@@ -385,7 +385,7 @@
   border-top: 1px solid #E0DAD4;
   text-align: center;
   font-size: 13px;
-  color: #777777;
+  color: #686868;
 }
 
 .drivers-bulk-toolbar {

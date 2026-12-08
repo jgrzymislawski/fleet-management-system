@@ -4,7 +4,7 @@
     --bg-header: #EEE8E2;
     --text-main: #1A1A1A;
     --text-secondary: #666666;
-    --text-muted: #777777;
+    --text-muted: #686868;
     --border-main: #D8D1CA;
     --border-row: #E0DAD4;
     --radius-sm: 6px;
@@ -419,4 +419,19 @@ button {
         min-height: 200px;
         padding: 30px 20px;
     }
+}
+
+.not-found-page {
+    display: grid;
+    place-content: center;
+    gap: 16px;
+    min-height: 100dvh;
+    padding: 24px;
+    text-align: center;
+    color: var(--text-main);
+    background-color: var(--bg-main);
+}
+
+.not-found-page a {
+    text-decoration: underline;
 }

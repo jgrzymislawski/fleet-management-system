@@ -1,5 +1,5 @@
-import { lazy, Suspense, useCallback } from "react";
-import { Navigate, Route, Routes, useNavigate } from "react-router-dom";
+import { lazy, Suspense, useCallback, useEffect } from "react";
+import { Link, Navigate, Route, Routes, useNavigate } from "react-router-dom";
 import HomePage from "./components/HomePage";
 import Login from "./components/Login";
 import useIdleLogout from "./hooks/useIdleLogout";
@@ -63,9 +63,37 @@ const AdminNotificationSettingsPage = lazy(
 );
 const ActivityLogPage = lazy(() => import("./components/ActivityLogPage"));
 
+function SessionGate({ children }) {
+  const { loadingUser, restoreSession } = useAuth();
+
+  useEffect(() => {
+    void restoreSession();
+  }, [restoreSession]);
+
+  return loadingUser ? (
+    <div className="dashboard-route-loading" role="status">Ładowanie sesji...</div>
+  ) : children;
+}
+
+function NotFoundPage() {
+  useEffect(() => {
+    const previousTitle = document.title;
+    document.title = "Nie znaleziono strony – Flotish";
+    return () => { document.title = previousTitle; };
+  }, []);
+
+  return (
+    <main className="not-found-page">
+      <meta name="robots" content="noindex" />
+      <h1>Nie znaleziono strony</h1>
+      <Link to="/">Wróć na stronę główną</Link>
+    </main>
+  );
+}
+
 function App() {
   const navigate = useNavigate();
-  const { user, loadingUser, loadUser, clearUser } = useAuth();
+  const { user, loadUser, clearUser } = useAuth();
 
   const isLoggedIn = Boolean(user);
 
@@ -104,37 +132,19 @@ function App() {
 
   useIdleLogout(isLoggedIn, handleIdleLogout, 15 * 60 * 1000);
 
-  const protectedElement = (element) => {
-    if (loadingUser) {
-      return <div className="dashboard-route-loading">Ładowanie...</div>;
-    }
-
-    if (!isLoggedIn) {
-      return <Navigate to="/login" replace />;
-    }
-
-    return element;
-  };
+  const protectedElement = (element) => (
+    <SessionGate>
+      {isLoggedIn ? element : <Navigate to="/login" replace />}
+    </SessionGate>
+  );
 
   const driverElement = (element) => protectedElement(
     canViewDrivers(user) ? element : <Navigate to="/vehicles" replace />
   );
 
-  const adminElement = (element) => {
-    if (loadingUser) {
-      return <div className="dashboard-route-loading">Ładowanie...</div>;
-    }
-
-    if (!isLoggedIn) {
-      return <Navigate to="/login" replace />;
-    }
-
-    if (user.role !== "admin") {
-      return <Navigate to="/account" replace />;
-    }
-
-    return element;
-  };
+  const adminElement = (element) => protectedElement(
+    user?.role === "admin" ? element : <Navigate to="/account" replace />
+  );
 
   return (
     <Suspense
@@ -156,13 +166,13 @@ function App() {
         <Route
           path="/login"
           element={
-            loadingUser ? (
-              <div className="dashboard-route-loading">Ładowanie sesji...</div>
-            ) : isLoggedIn ? (
-              <Navigate to="/dashboard" replace />
-            ) : (
-              <Login onLoginSuccess={handleLoginSuccess} />
-            )
+            <SessionGate>
+              {isLoggedIn ? (
+                <Navigate to="/dashboard" replace />
+              ) : (
+                <Login onLoginSuccess={handleLoginSuccess} />
+              )}
+            </SessionGate>
           }
         />
 
@@ -333,10 +343,7 @@ function App() {
           element={adminElement(<ActivityLogPage onLogout={handleLogout} />)}
         />
 
-        <Route
-          path="*"
-          element={<Navigate to={isLoggedIn ? "/dashboard" : "/"} replace />}
-        />
+        <Route path="*" element={<NotFoundPage />} />
       </Routes>
     </Suspense>
   );

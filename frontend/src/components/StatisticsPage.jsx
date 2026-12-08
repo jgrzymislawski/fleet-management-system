@@ -439,10 +439,15 @@ function StatisticsPage({ onLogout }) {
           </div>
         </div>
 
-        <div className="statistics-table-card">
+        <div
+          className="statistics-table-card"
+          role="region"
+          aria-labelledby="statistics-cost-history"
+          tabIndex={0}
+        >
           <div className="statistics-table-header-top">
             <div>
-              <h2>Historia kosztów</h2>
+              <h2 id="statistics-cost-history">Historia kosztów</h2>
 
               <p>Naprawy uwzględnione w aktualnych statystykach.</p>
             </div>

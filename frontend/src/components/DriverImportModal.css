@@ -1,7 +1,13 @@
-.driver-import-overlay {
+.driver-import-overlay[open] {
   position: fixed;
   inset: 0;
-  z-index: 1000;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  border: 0;
+  box-sizing: border-box;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -260,7 +266,7 @@
 }
 
 @media (max-width: 650px) {
-  .driver-import-overlay {
+  .driver-import-overlay[open] {
     padding: 14px;
   }
 

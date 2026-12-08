@@ -4,6 +4,7 @@ import "./VehicleImportModal.css";
 
 function VehicleImportModal({ onClose, onImported }) {
   const fileInputRef = useRef(null);
+  const dialogRef = useRef(null);
 
   const [selectedFile, setSelectedFile] = useState(null);
   const [importing, setImporting] = useState(false);
@@ -14,18 +15,10 @@ function VehicleImportModal({ onClose, onImported }) {
   const busy = importing || downloadingTemplate;
 
   useEffect(() => {
-    const handleEscape = (event) => {
-      if (event.key === "Escape" && !busy) {
-        onClose();
-      }
-    };
-
-    document.addEventListener("keydown", handleEscape);
-
-    return () => {
-      document.removeEventListener("keydown", handleEscape);
-    };
-  }, [busy, onClose]);
+    const dialog = dialogRef.current;
+    dialog.showModal();
+    return () => dialog.close();
+  }, []);
 
   const getFilename = (response, fallbackFilename) => {
     const contentDisposition = response.headers?.["content-disposition"];
@@ -185,20 +178,29 @@ function VehicleImportModal({ onClose, onImported }) {
     }
   };
 
+  const closeDialog = () => {
+    dialogRef.current.close();
+    onClose();
+  };
+
   const handleOverlayClick = (event) => {
     if (event.target === event.currentTarget && !busy) {
-      onClose();
+      closeDialog();
     }
   };
 
   return (
-    <div className="vehicle-import-overlay" onMouseDown={handleOverlayClick}>
-      <div
-        className="vehicle-import-modal"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="vehicle-import-title"
-      >
+    <dialog
+      ref={dialogRef}
+      className="vehicle-import-overlay"
+      aria-labelledby="vehicle-import-title"
+      onMouseDown={handleOverlayClick}
+      onCancel={(event) => {
+        event.preventDefault();
+        if (!busy) closeDialog();
+      }}
+    >
+      <div className="vehicle-import-modal">
         <div className="vehicle-import-header">
           <div>
             <h2 id="vehicle-import-title">Import pojazdów</h2>
@@ -208,7 +210,7 @@ function VehicleImportModal({ onClose, onImported }) {
           <button
             type="button"
             className="vehicle-import-close"
-            onClick={onClose}
+            onClick={closeDialog}
             disabled={busy}
             aria-label="Zamknij"
           >
@@ -320,7 +322,7 @@ function VehicleImportModal({ onClose, onImported }) {
           <button
             type="button"
             className="vehicle-import-cancel"
-            onClick={onClose}
+            onClick={closeDialog}
             disabled={busy}
           >
             Zamknij
@@ -336,7 +338,7 @@ function VehicleImportModal({ onClose, onImported }) {
           </button>
         </div>
       </div>
-    </div>
+    </dialog>
   );
 }
 
