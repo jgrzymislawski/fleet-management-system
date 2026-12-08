@@ -90,7 +90,7 @@ docker compose exec backend python manage.py createsuperuser
 ### 6. Open the application
 
 - **Frontend:** http://localhost:5173
-- **Backend API:** http://localhost:8000/api/
+- **API health check through the frontend:** http://localhost:5173/api/health/live/
 - **Django Admin:** http://localhost:8000/admin/
 
 ### Stop the application
