@@ -1,43 +1,38 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import logo from "../../assets/logo.webp";
 import "./Navbar.css";
 
 function Navbar() {
   const location = useLocation();
-
   const [mobileOpen, setMobileOpen] = useState(false);
+  const dialogRef = useRef(null);
+  const toggleRef = useRef(null);
 
   useEffect(() => {
-    setMobileOpen(false);
-  }, [location.pathname]);
+    dialogRef.current?.close();
+  }, [location.key]);
 
   useEffect(() => {
-    const handleEscape = (event) => {
-      if (event.key === "Escape") {
-        setMobileOpen(false);
+    const mobileViewport = window.matchMedia("(max-width: 850px)");
+    const handleViewportChange = (event) => {
+      if (!event.matches) {
+        dialogRef.current?.close();
       }
     };
 
-    document.addEventListener("keydown", handleEscape);
-
+    mobileViewport.addEventListener("change", handleViewportChange);
     return () => {
-      document.removeEventListener("keydown", handleEscape);
+      mobileViewport.removeEventListener("change", handleViewportChange);
     };
   }, []);
 
-  useEffect(() => {
-    if (!mobileOpen) {
-      document.body.style.overflow = "";
-      return;
-    }
+  const closeMenu = () => dialogRef.current?.close();
 
-    document.body.style.overflow = "hidden";
-
-    return () => {
-      document.body.style.overflow = "";
-    };
-  }, [mobileOpen]);
+  const handleMenuClose = () => {
+    setMobileOpen(false);
+    toggleRef.current?.focus();
+  };
 
   const isActive = (path) => {
     return location.pathname === path;
@@ -77,11 +72,17 @@ function Navbar() {
         </div>
 
         <button
+          ref={toggleRef}
           type="button"
           className="navbar-mobile-toggle"
-          aria-label={mobileOpen ? "Zamknij menu" : "Otwórz menu"}
+          aria-label="Otwórz menu"
           aria-expanded={mobileOpen}
-          onClick={() => setMobileOpen((currentValue) => !currentValue)}
+          aria-controls="public-navigation-dialog"
+          aria-haspopup="dialog"
+          onClick={() => {
+            dialogRef.current.showModal();
+            setMobileOpen(true);
+          }}
         >
           <span></span>
           <span></span>
@@ -89,53 +90,53 @@ function Navbar() {
         </button>
       </nav>
 
-      {mobileOpen && (
-        <>
-          <button
-            type="button"
-            className="navbar-mobile-overlay"
-            aria-label="Zamknij menu"
-            onClick={() => setMobileOpen(false)}
-          />
+      <dialog
+        ref={dialogRef}
+        id="public-navigation-dialog"
+        className="navbar-mobile-dialog"
+        aria-label="Menu główne"
+        onClose={handleMenuClose}
+        onClick={(event) => {
+          if (event.target === event.currentTarget) closeMenu();
+        }}
+      >
+        <div className="navbar-mobile-menu">
+          <div className="navbar-mobile-menu-top">
+            <span>MENU</span>
 
-          <div className="navbar-mobile-menu">
-            <div className="navbar-mobile-menu-top">
-              <span>MENU</span>
-
-              <button
-                type="button"
-                className="navbar-mobile-close"
-                aria-label="Zamknij menu"
-                onClick={() => setMobileOpen(false)}
-              >
-                ×
-              </button>
-            </div>
-
-            <div className="navbar-mobile-links">
-              <Link to="/" className={getLinkClassName("/")}>
-                Strona główna
-              </Link>
-
-              <Link to="/oferta" className={getLinkClassName("/oferta")}>
-                Oferta
-              </Link>
-
-              <Link to="/podglad" className={getLinkClassName("/podglad")}>
-                Podgląd
-              </Link>
-
-              <Link to="/dolacz" className={getLinkClassName("/dolacz")}>
-                Dołącz do nas
-              </Link>
-
-              <Link to="/login" className="navbar-mobile-login">
-                Zaloguj się
-              </Link>
-            </div>
+            <button
+              type="button"
+              className="navbar-mobile-close"
+              aria-label="Zamknij menu"
+              onClick={closeMenu}
+            >
+              ×
+            </button>
           </div>
-        </>
-      )}
+
+          <nav className="navbar-mobile-links" aria-label="Nawigacja główna">
+            <Link to="/" className={getLinkClassName("/")} onClick={closeMenu}>
+              Strona główna
+            </Link>
+
+            <Link to="/oferta" className={getLinkClassName("/oferta")} onClick={closeMenu}>
+              Oferta
+            </Link>
+
+            <Link to="/podglad" className={getLinkClassName("/podglad")} onClick={closeMenu}>
+              Podgląd
+            </Link>
+
+            <Link to="/dolacz" className={getLinkClassName("/dolacz")} onClick={closeMenu}>
+              Dołącz do nas
+            </Link>
+
+            <Link to="/login" className="navbar-mobile-login" onClick={closeMenu}>
+              Zaloguj się
+            </Link>
+          </nav>
+        </div>
+      </dialog>
     </>
   );
 }

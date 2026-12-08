@@ -108,6 +108,7 @@ function JoinPage() {
                   id="name"
                   name="name"
                   type="text"
+                  autoComplete="name"
                   value={formData.name}
                   onChange={handleChange}
                   required
@@ -122,6 +123,7 @@ function JoinPage() {
                   id="email"
                   name="email"
                   type="email"
+                  autoComplete="email"
                   value={formData.email}
                   onChange={handleChange}
                   required
@@ -136,6 +138,7 @@ function JoinPage() {
                   id="company"
                   name="company"
                   type="text"
+                  autoComplete="organization"
                   value={formData.company}
                   onChange={handleChange}
                   disabled={sending}
@@ -149,6 +152,7 @@ function JoinPage() {
                   id="phone"
                   name="phone"
                   type="tel"
+                  autoComplete="tel"
                   value={formData.phone}
                   onChange={handleChange}
                   disabled={sending}
@@ -168,9 +172,12 @@ function JoinPage() {
                 />
               </div>
 
-              {success && <p className="join-success">{success}</p>}
-
-              {error && <p className="join-error">{error}</p>}
+              <div role="status" aria-atomic="true">
+                {success && <p className="join-success">{success}</p>}
+              </div>
+              <div role="alert" aria-atomic="true">
+                {error && <p className="join-error">{error}</p>}
+              </div>
 
               <p className="join-privacy-notice">
                 Administratorem danych z formularza jest Jakub Grzymisławski
