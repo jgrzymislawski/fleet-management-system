@@ -27,13 +27,7 @@ function AddUserPage({ onLogout }) {
   const canManageUsers = user?.role === "admin";
 
   useEffect(() => {
-    if (loadingUser || !canManageUsers) {
-      if (!loadingUser) {
-        setLoadingCompanies(false);
-      }
-
-      return;
-    }
+    if (loadingUser || !canManageUsers) return;
 
     let active = true;
 

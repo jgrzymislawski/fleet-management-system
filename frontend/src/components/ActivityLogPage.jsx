@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import apiClient from "../api/client";
 import { useAuth } from "../context/AuthContext";
 import Sidebar from "./sidebar/Sidebar";
@@ -116,88 +116,94 @@ function ActivityLogPage({ onLogout }) {
   const pageSize = 20;
   const canViewActivity = user?.role === "admin";
 
-  const buildActivityParams = (page = currentPage) => {
-    const params = {
-      page,
-      page_size: pageSize,
-    };
+  const buildActivityParams = useCallback(
+    (page = currentPage) => {
+      const params = {
+        page,
+        page_size: pageSize,
+      };
 
-    const normalizedSearch = searchText.trim();
+      const normalizedSearch = searchText.trim();
 
-    if (normalizedSearch) {
-      params.search = normalizedSearch;
-    }
-
-    if (actionFilter) {
-      params.action = actionFilter;
-    }
-
-    if (userFilter) {
-      params.user = userFilter;
-    }
-
-    if (modelFilter) {
-      params.model = modelFilter;
-    }
-
-    return params;
-  };
-
-  const loadActivity = async (page = currentPage) => {
-    if (!canViewActivity) {
-      return;
-    }
-
-    try {
-      setLoading(true);
-      setError(null);
-
-      const response = await apiClient.get("activity/", {
-        params: buildActivityParams(page),
-      });
-
-      const data = response.data || {};
-
-      setLogs(Array.isArray(data.logs) ? data.logs : []);
-      setUsers(Array.isArray(data.users) ? data.users : []);
-      setModelOptions(
-        Array.isArray(data.model_options) ? data.model_options : [],
-      );
-      setPeriodDays(Number(data.period_days) || 30);
-      setTotalLogs(Number(data.total_count) || 0);
-      setFilteredCount(Number(data.count) || 0);
-      setTotalPages(Math.max(1, Number(data.total_pages) || 1));
-
-      if (
-        data.page &&
-        Number(data.page) > 0 &&
-        Number(data.page) !== currentPage
-      ) {
-        setCurrentPage(Number(data.page));
+      if (normalizedSearch) {
+        params.search = normalizedSearch;
       }
-    } catch (err) {
-      console.error("Błąd pobierania logów aktywności:", err);
-      setLogs([]);
 
-      if (err.response?.status === 403) {
-        setError("Nie masz uprawnień do wyświetlania logów aktywności.");
-      } else {
-        setError("Nie udało się pobrać logów aktywności.");
+      if (actionFilter) {
+        params.action = actionFilter;
       }
-    } finally {
-      setLoading(false);
-    }
-  };
+
+      if (userFilter) {
+        params.user = userFilter;
+      }
+
+      if (modelFilter) {
+        params.model = modelFilter;
+      }
+
+      return params;
+    },
+    [
+      currentPage,
+      pageSize,
+      searchText,
+      actionFilter,
+      userFilter,
+      modelFilter,
+    ],
+  );
+
+  const loadActivity = useCallback(
+    async (page = currentPage) => {
+      if (!canViewActivity) {
+        return;
+      }
+
+      try {
+        setLoading(true);
+        setError(null);
+
+        const response = await apiClient.get("activity/", {
+          params: buildActivityParams(page),
+        });
+
+        const data = response.data || {};
+
+        setLogs(Array.isArray(data.logs) ? data.logs : []);
+        setUsers(Array.isArray(data.users) ? data.users : []);
+        setModelOptions(
+          Array.isArray(data.model_options) ? data.model_options : [],
+        );
+        setPeriodDays(Number(data.period_days) || 30);
+        setTotalLogs(Number(data.total_count) || 0);
+        setFilteredCount(Number(data.count) || 0);
+        setTotalPages(Math.max(1, Number(data.total_pages) || 1));
+
+        if (
+          data.page &&
+          Number(data.page) > 0 &&
+          Number(data.page) !== currentPage
+        ) {
+          setCurrentPage(Number(data.page));
+        }
+      } catch (err) {
+        console.error("Błąd pobierania logów aktywności:", err);
+        setLogs([]);
+
+        if (err.response?.status === 403) {
+          setError("Nie masz uprawnień do wyświetlania logów aktywności.");
+        } else {
+          setError("Nie udało się pobrać logów aktywności.");
+        }
+      } finally {
+        setLoading(false);
+      }
+    },
+    [buildActivityParams, currentPage, canViewActivity],
+  );
 
   useEffect(() => {
-    if (loadingUser) {
-      return;
-    }
-
-    if (!canViewActivity) {
-      setLoading(false);
-      return;
-    }
+    if (loadingUser || !canViewActivity) return;
 
     const timeoutId = window.setTimeout(
       () => {
@@ -209,15 +215,7 @@ function ActivityLogPage({ onLogout }) {
     return () => {
       window.clearTimeout(timeoutId);
     };
-  }, [
-    loadingUser,
-    canViewActivity,
-    currentPage,
-    searchText,
-    actionFilter,
-    userFilter,
-    modelFilter,
-  ]);
+  }, [currentPage, loadActivity, loadingUser, canViewActivity, searchText]);
 
   const formatDateTime = (value) => {
     if (!value) {

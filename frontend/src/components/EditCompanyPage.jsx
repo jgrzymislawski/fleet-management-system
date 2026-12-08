@@ -23,13 +23,7 @@ function EditCompanyPage({ onLogout }) {
   const canManageCompanies = user?.role === "admin";
 
   useEffect(() => {
-    if (loadingUser || !canManageCompanies) {
-      if (!loadingUser) {
-        setLoading(false);
-      }
-
-      return;
-    }
+    if (loadingUser || !canManageCompanies) return;
 
     let active = true;
 
@@ -128,7 +122,7 @@ function EditCompanyPage({ onLogout }) {
     }
   };
 
-  if (loadingUser || loading) {
+  if (loadingUser || (canManageCompanies && loading)) {
     return (
       <div className="dashboard-layout">
         <Sidebar onLogout={onLogout} />

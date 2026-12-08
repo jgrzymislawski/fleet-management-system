@@ -26,9 +26,8 @@ RUN set -eux; \
         --create-home --home-dir /home/flotivo \
         --shell /usr/sbin/nologin flotivo; \
     mkdir -p /app/media /app/staticfiles; \
-    chown -R flotivo:flotivo /app/media /app/staticfiles
-
-RUN chmod +x /app/entrypoint.prod.sh
+    chown -R flotivo:flotivo /app/media /app/staticfiles; \
+    chmod +x /app/entrypoint.prod.sh
 
 EXPOSE 8000
 

@@ -87,6 +87,10 @@ docker compose exec backend python manage.py migrate
 docker compose exec backend python manage.py createsuperuser
 ```
 
+Sign in to Django Admin and add an active organization. The organization form
+also creates the first company and its administrator. Use the organization
+administrator account to sign in to the frontend.
+
 ### 6. Open the application
 
 - **Frontend:** http://localhost:5173

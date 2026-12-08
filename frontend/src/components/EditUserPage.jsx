@@ -30,13 +30,7 @@ function EditUserPage({ onLogout }) {
     formData.username !== "" && formData.username === loggedUser?.username;
 
   useEffect(() => {
-    if (loadingUser || !canManageUsers) {
-      if (!loadingUser) {
-        setLoading(false);
-      }
-
-      return;
-    }
+    if (loadingUser || !canManageUsers) return;
 
     let active = true;
 
@@ -214,7 +208,7 @@ function EditUserPage({ onLogout }) {
     }
   };
 
-  if (loadingUser || loading) {
+  if (loadingUser || (canManageUsers && loading)) {
     return (
       <div className="dashboard-layout">
         <Sidebar onLogout={onLogout} />

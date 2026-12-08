@@ -32,5 +32,8 @@ jobs:
       - name: Zainstaluj zaleznosci
         run: npm ci
 
+      - name: Sprawdz kod frontendu
+        run: npm run lint
+
       - name: Zbuduj frontend
         run: npm run build

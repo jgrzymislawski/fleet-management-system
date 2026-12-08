@@ -15,10 +15,7 @@ function AdminUsersPage({ onLogout }) {
   const [searchText, setSearchText] = useState("");
 
   useEffect(() => {
-    if (loadingUser || user?.role !== "admin") {
-      setLoading(false);
-      return;
-    }
+    if (loadingUser || user?.role !== "admin") return;
 
     let active = true;
 
@@ -100,7 +97,7 @@ function AdminUsersPage({ onLogout }) {
     });
   }, [users, searchText]);
 
-  if (loadingUser || loading) {
+  if (loadingUser || (user?.role === "admin" && loading)) {
     return (
       <div className="dashboard-layout">
         <Sidebar onLogout={onLogout} />

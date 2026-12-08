@@ -81,8 +81,6 @@ function AddServiceRecordPage({ onLogout }) {
 
     if (canAddServiceRecord) {
       loadVehicles();
-    } else {
-      setLoadingVehicles(false);
     }
 
     return () => {

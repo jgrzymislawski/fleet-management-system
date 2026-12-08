@@ -20,12 +20,16 @@ function ReportsPage({ onLogout }) {
   const [dateTo, setDateTo] = useState("");
   const [companyId, setCompanyId] = useState("");
   const [branch, setBranch] = useState("");
-  const [vehicleId, setVehicleId] = useState("");
+  const [selectedVehicleId, setVehicleId] = useState("");
   const [reportFormat, setReportFormat] = useState("pdf");
-  const [alertCategory, setAlertCategory] = useState("all");
+  const [selectedAlertCategory, setAlertCategory] = useState("all");
   const [alertStatus, setAlertStatus] = useState("all");
 
   const canViewDriverReports = user?.role === "admin";
+  const alertCategory =
+    selectedAlertCategory === "drivers" && !canViewDriverReports
+      ? "all"
+      : selectedAlertCategory;
 
   useEffect(() => {
     let active = true;
@@ -74,12 +78,6 @@ function ReportsPage({ onLogout }) {
     };
   }, []);
 
-  useEffect(() => {
-    if (!canViewDriverReports && alertCategory === "drivers") {
-      setAlertCategory("all");
-    }
-  }, [canViewDriverReports, alertCategory]);
-
   const filteredVehicles = useMemo(() => {
     return vehicles.filter((vehicle) => {
       if (companyId && Number(vehicle.company_id) !== Number(companyId)) {
@@ -94,39 +92,29 @@ function ReportsPage({ onLogout }) {
     });
   }, [vehicles, companyId, branch]);
 
-  useEffect(() => {
-    if (!vehicleId) return;
+  const vehicleId = filteredVehicles.some(
+    (vehicle) => String(vehicle.id) === selectedVehicleId,
+  ) ? selectedVehicleId : "";
 
-    const available = filteredVehicles.some(
-      (vehicle) => Number(vehicle.id) === Number(vehicleId),
-    );
-
-    if (!available) {
-      setVehicleId("");
-    }
-  }, [filteredVehicles, vehicleId]);
-
-  useEffect(() => {
-    if (reportType === "service-costs") {
+  const changeReportType = (type) => {
+    setReportType(type);
+    if (type === "service-costs") {
       setAlertCategory("all");
       setAlertStatus("all");
-    }
-
-    if (reportType === "alerts") {
+    } else {
       setDateFrom("");
       setDateTo("");
     }
-  }, [reportType]);
+  };
 
-  useEffect(() => {
-    if (reportType !== "alerts") return;
-
-    if (alertCategory === "drivers") {
+  const changeAlertCategory = (category) => {
+    setAlertCategory(category);
+    if (category === "drivers") {
       setCompanyId("");
       setBranch("");
       setVehicleId("");
     }
-  }, [reportType, alertCategory]);
+  };
 
   const getFilename = (response, fallbackFilename) => {
     const contentDisposition = response.headers?.["content-disposition"];
@@ -489,7 +477,7 @@ function ReportsPage({ onLogout }) {
                   <select
                     id="report-type"
                     value={reportType}
-                    onChange={(event) => setReportType(event.target.value)}
+                    onChange={(event) => changeReportType(event.target.value)}
                   >
                     <option value="service-costs">Koszty serwisowe</option>
                     <option value="alerts">Terminy i alerty</option>
@@ -539,9 +527,7 @@ function ReportsPage({ onLogout }) {
                       <select
                         id="alert-category"
                         value={alertCategory}
-                        onChange={(event) =>
-                          setAlertCategory(event.target.value)
-                        }
+                        onChange={(event) => changeAlertCategory(event.target.value)}
                       >
                         <option value="all">Wszystkie</option>
                         <option value="vehicles">Pojazdy</option>

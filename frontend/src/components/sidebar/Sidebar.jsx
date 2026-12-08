@@ -11,9 +11,11 @@ function Sidebar({ onLogout }) {
 
   const [mobileOpen, setMobileOpen] = useState(false);
 
-  useEffect(() => {
+  const [previousPath, setPreviousPath] = useState(location.pathname);
+  if (location.pathname !== previousPath) {
+    setPreviousPath(location.pathname);
     setMobileOpen(false);
-  }, [location.pathname]);
+  }
 
   useEffect(() => {
     const handleEscape = (event) => {

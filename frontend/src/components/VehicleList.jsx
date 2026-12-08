@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import apiClient from "../api/client";
 import { useAuth } from "../context/AuthContext";
@@ -11,7 +11,6 @@ function VehicleList() {
   const [currentPage, setCurrentPage] = useState(1);
   const [error, setError] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [openMenuId, setOpenMenuId] = useState(null);
   const [openFilter, setOpenFilter] = useState(null);
   const [selectedBrands, setSelectedBrands] = useState([]);
   const [selectedYears, setSelectedYears] = useState([]);
@@ -119,72 +118,101 @@ function VehicleList() {
     return { text: "Ważne", className: "vehicle-expiry-valid" };
   };
 
-  const buildVehicleParams = (page = currentPage) => {
-    const params = { page, page_size: pageSize };
-    const search = searchText.trim();
+  const buildVehicleParams = useCallback(
+    (page = currentPage) => {
+      const params = { page, page_size: pageSize };
+      const search = searchText.trim();
 
-    if (search) params.search = search;
-    if (selectedBrands.length) params.brand = selectedBrands.join(",");
-    if (selectedYears.length) params.year = selectedYears.join(",");
-    if (selectedTypes.length) params.vehicle_type = selectedTypes.join(",");
-    if (selectedStatuses.length) params.status = selectedStatuses.join(",");
-    if (selectedBranches.length) params.branch = selectedBranches.join(",");
-    if (recentOnly) params.recent = "1";
+      if (search) params.search = search;
+      if (selectedBrands.length) params.brand = selectedBrands.join(",");
+      if (selectedYears.length) params.year = selectedYears.join(",");
+      if (selectedTypes.length) params.vehicle_type = selectedTypes.join(",");
+      if (selectedStatuses.length) params.status = selectedStatuses.join(",");
+      if (selectedBranches.length) params.branch = selectedBranches.join(",");
+      if (recentOnly) params.recent = "1";
 
-    if (sortField) {
-      params.ordering = sortDirection === "desc" ? `-${sortField}` : sortField;
-    }
+      if (sortField) {
+        params.ordering = sortDirection === "desc" ? `-${sortField}` : sortField;
+      }
 
-    return params;
-  };
+      return params;
+    },
+    [
+      currentPage,
+      pageSize,
+      searchText,
+      selectedBrands,
+      selectedYears,
+      selectedTypes,
+      selectedStatuses,
+      selectedBranches,
+      sortField,
+      sortDirection,
+      recentOnly,
+    ],
+  );
 
-  const loadVehicles = async (page = currentPage) => {
-    try {
-      setLoading(true);
+  const loadVehicles = useCallback(
+    async (page = currentPage) => {
+      try {
+        setLoading(true);
 
-      const response = await apiClient.get("vehicles/", {
-        params: buildVehicleParams(page),
-      });
+        const response = await apiClient.get("vehicles/", {
+          params: buildVehicleParams(page),
+        });
 
-      const responseData = response.data;
-      const data = Array.isArray(responseData)
-        ? responseData
-        : responseData?.results || [];
-      const count = Array.isArray(responseData)
-        ? responseData.length
-        : responseData?.count || 0;
+        const responseData = response.data;
+        const data = Array.isArray(responseData)
+          ? responseData
+          : responseData?.results || [];
+        const count = Array.isArray(responseData)
+          ? responseData.length
+          : responseData?.count || 0;
 
-      setVehicles(data);
-      setTotalVehicles(count);
-      setError(null);
-    } catch (err) {
-      console.error("Nie udało się pobrać listy pojazdów:", err);
-      setVehicles([]);
-      setTotalVehicles(0);
-      setError("Nie udało się pobrać listy pojazdów.");
-    } finally {
-      setLoading(false);
-    }
-  };
+        setVehicles(data);
+        setTotalVehicles(count);
+        const lastPage = Math.max(1, Math.ceil(count / pageSize));
+        if (page > lastPage) setCurrentPage(lastPage);
+        setError(null);
+      } catch (err) {
+        if (page > 1 && err.response?.status === 404) {
+          setCurrentPage(1);
+          return;
+        }
 
-  const loadFilterOptions = async () => {
-    try {
-      const response = await apiClient.get("vehicles/filter-options/");
-      setFilterOptions({
-        brands: response.data?.brands || [],
-        years: response.data?.years || [],
-        vehicle_types: response.data?.vehicle_types || [],
-        statuses: response.data?.statuses || [],
-        branches: response.data?.branches || [],
-      });
-    } catch (err) {
-      console.error("Nie udało się pobrać opcji filtrów:", err);
-    }
-  };
+        console.error("Nie udało się pobrać listy pojazdów:", err);
+        setVehicles([]);
+        setTotalVehicles(0);
+        setError("Nie udało się pobrać listy pojazdów.");
+      } finally {
+        setLoading(false);
+      }
+    },
+    [buildVehicleParams, currentPage, pageSize],
+  );
 
-  useEffect(() => {
-    loadFilterOptions();
-  }, []);
+  const loadFilterOptions = useCallback(
+    async () => {
+      try {
+        const response = await apiClient.get("vehicles/filter-options/");
+        setFilterOptions({
+          brands: response.data?.brands || [],
+          years: response.data?.years || [],
+          vehicle_types: response.data?.vehicle_types || [],
+          statuses: response.data?.statuses || [],
+          branches: response.data?.branches || [],
+        });
+      } catch (err) {
+        console.error("Nie udało się pobrać opcji filtrów:", err);
+      }
+    }, []);
+
+    useEffect(() => {
+      const timeoutId = window.setTimeout(loadFilterOptions, 0);
+      return () => window.clearTimeout(timeoutId);
+    },
+    [loadFilterOptions],
+  );
 
   useEffect(() => {
     const timeoutId = window.setTimeout(() => {
@@ -192,18 +220,7 @@ function VehicleList() {
     }, 300);
 
     return () => window.clearTimeout(timeoutId);
-  }, [
-    currentPage,
-    searchText,
-    selectedBrands,
-    selectedYears,
-    selectedTypes,
-    selectedStatuses,
-    selectedBranches,
-    sortField,
-    sortDirection,
-    recentOnly,
-  ]);
+  }, [currentPage, loadVehicles]);
 
   useEffect(() => {
     const handleClickOutside = (event) => {
@@ -211,15 +228,11 @@ function VehicleList() {
         setOpenFilter(null);
       }
 
-      if (!event.target.closest(".vehicle-actions")) {
-        setOpenMenuId(null);
-      }
     };
 
     const handleEscape = (event) => {
       if (event.key === "Escape") {
         setOpenFilter(null);
-        setOpenMenuId(null);
 
         if (!bulkUpdating) setBulkAction(null);
         if (!deletingVehicle) setVehicleToDelete(null);
@@ -343,12 +356,6 @@ function VehicleList() {
     searchText.trim() !== "";
 
   const totalPages = Math.max(1, Math.ceil(totalVehicles / pageSize));
-
-  useEffect(() => {
-    if (currentPage > totalPages && totalVehicles > 0) {
-      setCurrentPage(totalPages);
-    }
-  }, [currentPage, totalPages, totalVehicles]);
 
   const editableVisibleVehicleIds = vehicles
     .filter((vehicle) => canEditCompany(vehicle.company))
@@ -548,7 +555,6 @@ function VehicleList() {
   };
 
   const handleDelete = (vehicle) => {
-    setOpenMenuId(null);
     setVehicleToDelete(vehicle);
   };
 
@@ -591,7 +597,7 @@ function VehicleList() {
     <div className="vehicles">
       <div className="vehicles-header">
         <div>
-          <h1>Pojazdy</h1>
+          <h1 id="vehicles-heading">Pojazdy</h1>
           <p>Zarządzaj pojazdami znajdującymi się w Twojej flocie.</p>
         </div>
         <div className="vehicles-header-actions">
@@ -831,7 +837,17 @@ function VehicleList() {
           : `Na tej stronie: ${vehicles.length} • Znaleziono: ${totalVehicles}`}
       </div>
 
-      <div className="vehicles-table">
+      <div
+        className="vehicles-table"
+        role="region"
+        aria-labelledby="vehicles-heading"
+        tabIndex={0}
+        onScroll={(event) => {
+          event.currentTarget
+            .querySelector(".vehicle-actions-menu:popover-open")
+            ?.hidePopover();
+        }}
+      >
         <div className="vehicles-table-header vehicles-table-header-bulk">
           <label
             className="vehicles-select-cell"
@@ -945,47 +961,58 @@ function VehicleList() {
                   <button
                     type="button"
                     className="vehicle-actions-button"
-                    onClick={() =>
-                      setOpenMenuId((current) =>
-                        current === vehicle.id ? null : vehicle.id,
-                      )
-                    }
+                    popoverTarget={`vehicle-actions-${vehicle.id}`}
+                    onClick={(event) => {
+                      const trigger = event.currentTarget;
+                      const menu = trigger.popoverTargetElement;
+                      if (!menu) return;
+
+                      const bounds = trigger.getBoundingClientRect();
+                      const top = Math.min(bounds.bottom + 4, window.innerHeight - 145);
+                      menu.style.top = `${Math.max(8, top)}px`;
+                      menu.style.right = `${Math.max(8, window.innerWidth - bounds.right)}px`;
+                    }}
                     aria-label="Akcje pojazdu"
                   >
                     •••
                   </button>
 
-                  {openMenuId === vehicle.id && (
-                    <div className="vehicle-actions-menu">
-                      <button
-                        type="button"
-                        onClick={() => navigate(`/vehicles/${vehicle.id}`)}
-                      >
-                        Szczegóły
-                      </button>
+                  <div
+                    id={`vehicle-actions-${vehicle.id}`}
+                    className="vehicle-actions-menu"
+                    popover="auto"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => navigate(`/vehicles/${vehicle.id}`)}
+                    >
+                      Szczegóły
+                    </button>
 
-                      {editable && (
-                        <>
-                          <button
-                            type="button"
-                            onClick={() =>
-                              navigate(`/vehicles/${vehicle.id}/edit`)
-                            }
-                          >
-                            Edytuj
-                          </button>
-                          <div className="vehicle-actions-divider" />
-                          <button
-                            type="button"
-                            className="vehicle-actions-delete"
-                            onClick={() => handleDelete(vehicle)}
-                          >
-                            Usuń
-                          </button>
-                        </>
-                      )}
-                    </div>
-                  )}
+                    {editable && (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            navigate(`/vehicles/${vehicle.id}/edit`)
+                          }
+                        >
+                          Edytuj
+                        </button>
+                        <div className="vehicle-actions-divider" />
+                        <button
+                          type="button"
+                          className="vehicle-actions-delete"
+                          onClick={(event) => {
+                            event.currentTarget.closest("[popover]").hidePopover();
+                            handleDelete(vehicle);
+                          }}
+                        >
+                          Usuń
+                        </button>
+                      </>
+                    )}
+                  </div>
                 </div>
               </div>
             );

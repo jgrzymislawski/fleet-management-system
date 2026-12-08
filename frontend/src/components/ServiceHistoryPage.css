@@ -210,6 +210,7 @@
 
 .service-history-table {
   width: 100%;
+  overflow-x: auto;
   background-color: #FAF5F2;
   border: 1px solid #D8D1CA;
   border-radius: 8px;
@@ -217,6 +218,7 @@
 
 .service-history-table-header,
 .service-history-row {
+  min-width: 1050px;
   display: grid;
   grid-template-columns:
     minmax(170px, 1.25fr)
@@ -512,17 +514,6 @@
 .service-delete-confirm:disabled {
   opacity: 0.55;
   cursor: not-allowed;
-}
-
-@media (max-width: 1200px) {
-  .service-history-table {
-    overflow-x: auto;
-  }
-
-  .service-history-table-header,
-  .service-history-row {
-    min-width: 1050px;
-  }
 }
 
 @media (max-width: 900px) {

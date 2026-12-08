@@ -27,13 +27,7 @@ function AdminNotificationSettingsPage({ onLogout }) {
   const canManageNotifications = user?.role === "admin";
 
   useEffect(() => {
-    if (loadingUser || !canManageNotifications) {
-      if (!loadingUser) {
-        setLoading(false);
-      }
-
-      return;
-    }
+    if (loadingUser || !canManageNotifications) return;
 
     let active = true;
 
@@ -176,7 +170,7 @@ function AdminNotificationSettingsPage({ onLogout }) {
     }
   };
 
-  if (loadingUser || loading) {
+  if (loadingUser || (canManageNotifications && loading)) {
     return (
       <div className="dashboard-layout">
         <Sidebar onLogout={onLogout} />

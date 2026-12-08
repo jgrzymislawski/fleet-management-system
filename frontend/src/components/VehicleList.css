@@ -301,6 +301,7 @@
 
 .vehicles-table {
     width: 100%;
+    overflow-x: auto;
     background-color: #FAF5F2;
     border: 1px solid #D8D1CA;
     border-radius: 8px;
@@ -316,6 +317,7 @@
 
 .vehicles-table-header-bulk,
 .vehicles-table-row-bulk {
+    min-width: 1360px;
     grid-template-columns:
         44px
         minmax(150px, 1.4fr)
@@ -502,11 +504,12 @@
 }
 
 .vehicle-actions-menu {
-    position: absolute;
-    top: 36px;
-    right: 0;
-    z-index: 30;
+    position: fixed;
+    inset: auto;
+    margin: 0;
     width: 150px;
+    max-height: calc(100dvh - 16px);
+    overflow-y: auto;
     padding: 6px;
     background-color: #FFFFFF;
     border: 1px solid #D8D1CA;
@@ -912,17 +915,6 @@
     .vehicles-header-actions {
         flex-wrap: wrap;
         justify-content: flex-end;
-    }
-}
-
-@media (max-width: 1050px) {
-    .vehicles-table {
-        overflow-x: auto;
-    }
-
-    .vehicles-table-header-bulk,
-    .vehicles-table-row-bulk {
-        min-width: 1320px;
     }
 }
 

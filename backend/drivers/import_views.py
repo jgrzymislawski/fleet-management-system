@@ -13,6 +13,7 @@ from rest_framework.views import APIView
 
 from auditlog.context import set_actor
 
+from config.spreadsheet_security import validate_xlsx_archive
 from organizations.models import OrganizationMembership
 
 from .import_utils import (
@@ -215,10 +216,12 @@ class DriverImportView(
         workbook = None
 
         try:
+            validate_xlsx_archive(uploaded_file)
             workbook = load_workbook(
                 uploaded_file,
                 data_only=True,
                 read_only=True,
+                keep_links=False,
             )
 
             worksheet = workbook.active

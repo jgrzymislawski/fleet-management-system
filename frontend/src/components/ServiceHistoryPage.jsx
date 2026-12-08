@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Sidebar from "./sidebar/Sidebar";
 import apiClient from "../api/client";
@@ -34,58 +34,81 @@ function ServiceHistoryPage({ onLogout }) {
     user?.role === "admin" ||
     user?.companies?.some((company) => company.role === "editor");
 
-  const buildServiceParams = (page = currentPage) => {
-    const params = {
-      page,
-      page_size: pageSize,
-    };
+  const buildServiceParams = useCallback(
+    (page = currentPage) => {
+      const params = {
+        page,
+        page_size: pageSize,
+      };
 
-    const search = searchText.trim();
+      const search = searchText.trim();
 
-    if (search) params.search = search;
-    if (selectedVehicle) params.vehicle = selectedVehicle;
-    if (dateFrom) params.date_from = dateFrom;
-    if (dateTo) params.date_to = dateTo;
-    if (costMin !== "") params.cost_min = costMin;
-    if (costMax !== "") params.cost_max = costMax;
+      if (search) params.search = search;
+      if (selectedVehicle) params.vehicle = selectedVehicle;
+      if (dateFrom) params.date_from = dateFrom;
+      if (dateTo) params.date_to = dateTo;
+      if (costMin !== "") params.cost_min = costMin;
+      if (costMax !== "") params.cost_max = costMax;
 
-    if (sortField) {
-      params.ordering = sortDirection === "desc" ? `-${sortField}` : sortField;
-    }
+      if (sortField) {
+        params.ordering = sortDirection === "desc" ? `-${sortField}` : sortField;
+      }
 
-    return params;
-  };
+      return params;
+    },
+    [
+      currentPage,
+      pageSize,
+      searchText,
+      selectedVehicle,
+      dateFrom,
+      dateTo,
+      costMin,
+      costMax,
+      sortField,
+      sortDirection,
+    ],
+  );
 
-  const loadServiceRecords = async (page = currentPage) => {
-    try {
-      setLoading(true);
+  const loadServiceRecords = useCallback(
+    async (page = currentPage) => {
+      try {
+        setLoading(true);
 
-      const response = await apiClient.get("service-records/", {
-        params: buildServiceParams(page),
-      });
+        const response = await apiClient.get("service-records/", {
+          params: buildServiceParams(page),
+        });
 
-      const responseData = response.data;
+        const responseData = response.data;
 
-      const data = Array.isArray(responseData)
-        ? responseData
-        : responseData?.results || [];
+        const data = Array.isArray(responseData)
+          ? responseData
+          : responseData?.results || [];
 
-      const count = Array.isArray(responseData)
-        ? responseData.length
-        : responseData?.count || 0;
+        const count = Array.isArray(responseData)
+          ? responseData.length
+          : responseData?.count || 0;
 
-      setServiceRecords(data);
-      setTotalServiceRecords(count);
-      setError(null);
-    } catch (err) {
-      console.error("Błąd pobierania historii napraw:", err);
-      setServiceRecords([]);
-      setTotalServiceRecords(0);
-      setError("Nie udało się pobrać historii napraw.");
-    } finally {
-      setLoading(false);
-    }
-  };
+        setServiceRecords(data);
+        setTotalServiceRecords(count);
+        const lastPage = Math.max(1, Math.ceil(count / pageSize));
+        if (page > lastPage) setCurrentPage(lastPage);
+        setError(null);
+      } catch (err) {
+        if (page > 1 && err.response?.status === 404) {
+          setCurrentPage(1);
+          return;
+        }
+        console.error("Błąd pobierania historii napraw:", err);
+        setServiceRecords([]);
+        setTotalServiceRecords(0);
+        setError("Nie udało się pobrać historii napraw.");
+      } finally {
+        setLoading(false);
+      }
+    },
+    [buildServiceParams, currentPage, pageSize],
+  );
 
   useEffect(() => {
     let active = true;
@@ -120,17 +143,7 @@ function ServiceHistoryPage({ onLogout }) {
     return () => {
       window.clearTimeout(timeoutId);
     };
-  }, [
-    currentPage,
-    searchText,
-    selectedVehicle,
-    dateFrom,
-    dateTo,
-    costMin,
-    costMax,
-    sortField,
-    sortDirection,
-  ]);
+  }, [currentPage, loadServiceRecords]);
 
   useEffect(() => {
     const handleEscape = (event) => {
@@ -317,11 +330,6 @@ function ServiceHistoryPage({ onLogout }) {
 
   const totalPages = Math.max(1, Math.ceil(totalServiceRecords / pageSize));
 
-  useEffect(() => {
-    if (currentPage > totalPages && totalServiceRecords > 0) {
-      setCurrentPage(totalPages);
-    }
-  }, [currentPage, totalPages, totalServiceRecords]);
 
   return (
     <div className="dashboard-layout">
@@ -330,7 +338,7 @@ function ServiceHistoryPage({ onLogout }) {
       <main className="dashboard-content">
         <div className="service-history-header">
           <div>
-            <h1>Historia napraw</h1>
+            <h1 id="service-history-heading">Historia napraw</h1>
             <p>
               Wszystkie naprawy i serwisy pojazdów znajdujących się we flocie.
             </p>
@@ -491,7 +499,12 @@ function ServiceHistoryPage({ onLogout }) {
             : `Na tej stronie: ${serviceRecords.length} • Znaleziono: ${totalServiceRecords}`}
         </div>
 
-        <div className="service-history-table">
+        <div
+          className="service-history-table"
+          role="region"
+          aria-labelledby="service-history-heading"
+          tabIndex={0}
+        >
           <div className="service-history-table-header">
             <button
               type="button"

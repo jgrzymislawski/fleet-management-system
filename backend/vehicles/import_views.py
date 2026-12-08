@@ -10,6 +10,7 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from config.spreadsheet_security import validate_xlsx_archive
 from organizations.models import Company
 
 from .models import Vehicle
@@ -77,6 +78,29 @@ class VehicleImportView(APIView):
         self,
         request,
     ):
+        membership = get_membership(
+            request.user
+        )
+
+        if (
+            membership is None
+            and not user_is_superuser(
+                request.user
+            )
+        ):
+            return Response(
+                {
+                    "detail": (
+                        "Użytkownik nie jest "
+                        "przypisany do żadnej "
+                        "organizacji."
+                    )
+                },
+                status=(
+                    status.HTTP_403_FORBIDDEN
+                ),
+            )
+
         uploaded_file = (
             request.FILES.get(
                 "file"
@@ -147,10 +171,12 @@ class VehicleImportView(APIView):
             )
 
         try:
+            validate_xlsx_archive(uploaded_file)
             workbook = load_workbook(
                 uploaded_file,
                 data_only=True,
                 read_only=True,
+                keep_links=False,
             )
 
         except Exception:
@@ -170,7 +196,7 @@ class VehicleImportView(APIView):
 
         max_rows = 5001
 
-        if worksheet.max_row > max_rows:
+        if worksheet.max_row and worksheet.max_row > max_rows:
             workbook.close()
 
             return Response(
@@ -260,29 +286,6 @@ class VehicleImportView(APIView):
             in enumerate(headers)
             if header
         }
-
-        membership = get_membership(
-            request.user
-        )
-
-        if (
-            membership is None
-            and not user_is_superuser(
-                request.user
-            )
-        ):
-            return Response(
-                {
-                    "detail": (
-                        "Użytkownik nie jest "
-                        "przypisany do żadnej "
-                        "organizacji."
-                    )
-                },
-                status=(
-                    status.HTTP_403_FORBIDDEN
-                ),
-            )
 
         imported = 0
         skipped = 0

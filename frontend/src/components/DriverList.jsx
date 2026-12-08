@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import apiClient from "../api/client";
 import { useAuth } from "../context/AuthContext";
@@ -31,55 +31,75 @@ function DriverList() {
   const canManageDrivers = user?.role === "admin";
   const showMedical = canViewMedicalDates(user);
 
-  const buildDriverParams = (page = currentPage) => {
-    const params = {
-      page,
-      page_size: pageSize,
-    };
+  const buildDriverParams = useCallback(
+    (page = currentPage) => {
+      const params = {
+        page,
+        page_size: pageSize,
+      };
 
-    const search = searchText.trim();
+      const search = searchText.trim();
 
-    if (search) {
-      params.search = search;
-    }
+      if (search) {
+        params.search = search;
+      }
 
-    if (sortField && (sortField !== "medical_exam_expiry_date" || showMedical)) {
-      params.ordering = sortDirection === "desc" ? `-${sortField}` : sortField;
-    }
+      if (sortField && (sortField !== "medical_exam_expiry_date" || showMedical)) {
+        params.ordering = sortDirection === "desc" ? `-${sortField}` : sortField;
+      }
 
-    return params;
-  };
+      return params;
+    },
+    [
+      currentPage,
+      pageSize,
+      searchText,
+      sortField,
+      sortDirection,
+      showMedical,
+    ],
+  );
 
-  const loadDrivers = async (page = currentPage) => {
-    try {
-      setLoading(true);
+  const loadDrivers = useCallback(
+    async (page = currentPage) => {
+      try {
+        setLoading(true);
 
-      const response = await apiClient.get("drivers/", {
-        params: buildDriverParams(page),
-      });
+        const response = await apiClient.get("drivers/", {
+          params: buildDriverParams(page),
+        });
 
-      const responseData = response.data;
+        const responseData = response.data;
 
-      const data = Array.isArray(responseData)
-        ? responseData
-        : responseData?.results || [];
+        const data = Array.isArray(responseData)
+          ? responseData
+          : responseData?.results || [];
 
-      const count = Array.isArray(responseData)
-        ? responseData.length
-        : responseData?.count || 0;
+        const count = Array.isArray(responseData)
+          ? responseData.length
+          : responseData?.count || 0;
 
-      setDrivers(data);
-      setTotalDrivers(count);
-      setError(null);
-    } catch (err) {
-      console.error("Nie udało się pobrać listy kierowców:", err);
-      setDrivers([]);
-      setTotalDrivers(0);
-      setError("Nie udało się pobrać listy kierowców.");
-    } finally {
-      setLoading(false);
-    }
-  };
+        setDrivers(data);
+        setTotalDrivers(count);
+        const lastPage = Math.max(1, Math.ceil(count / pageSize));
+        if (page > lastPage) setCurrentPage(lastPage);
+        setError(null);
+      } catch (err) {
+        if (page > 1 && err.response?.status === 404) {
+          setCurrentPage(1);
+          return;
+        }
+
+        console.error("Nie udało się pobrać listy kierowców:", err);
+        setDrivers([]);
+        setTotalDrivers(0);
+        setError("Nie udało się pobrać listy kierowców.");
+      } finally {
+        setLoading(false);
+      }
+    },
+    [buildDriverParams, currentPage, pageSize],
+  );
 
   useEffect(() => {
     const timeoutId = window.setTimeout(() => {
@@ -89,7 +109,7 @@ function DriverList() {
     return () => {
       window.clearTimeout(timeoutId);
     };
-  }, [currentPage, searchText, sortField, sortDirection, showMedical]);
+  }, [currentPage, loadDrivers]);
 
   useEffect(() => {
     const handleClickOutside = (event) => {
@@ -248,12 +268,6 @@ function DriverList() {
   };
 
   const totalPages = Math.max(1, Math.ceil(totalDrivers / pageSize));
-
-  useEffect(() => {
-    if (currentPage > totalPages && totalDrivers > 0) {
-      setCurrentPage(totalPages);
-    }
-  }, [currentPage, totalPages, totalDrivers]);
 
   const handlePreviousPage = () => {
     if (currentPage > 1) {

@@ -19,43 +19,30 @@ function AdminCompaniesPage({ onLogout }) {
 
   const canManageCompanies = user?.role === "admin";
 
-  const loadCompanies = async () => {
-    try {
-      setLoading(true);
-      setError("");
-
-      const response = await apiClient.get("admin/companies/");
-
-      const data = Array.isArray(response.data)
-        ? response.data
-        : response.data?.results || [];
-
-      setCompanies(data);
-    } catch (err) {
-      console.error("Błąd pobierania spółek:", err);
-
-      setCompanies([]);
-
-      if (err.response?.status === 403) {
-        setError("Nie masz uprawnień do wyświetlenia spółek.");
-      } else {
-        setError("Nie udało się pobrać listy spółek.");
-      }
-    } finally {
-      setLoading(false);
-    }
-  };
-
   useEffect(() => {
-    if (loadingUser || !canManageCompanies) {
-      if (!loadingUser) {
-        setLoading(false);
-      }
+    if (loadingUser || !canManageCompanies) return;
 
-      return;
-    }
+    const controller = new AbortController();
+    const { signal } = controller;
 
-    loadCompanies();
+    apiClient.get("admin/companies/", { signal })
+      .then(({ data }) => {
+        if (!signal.aborted) {
+          setCompanies(Array.isArray(data) ? data : data?.results || []);
+        }
+      })
+      .catch((err) => {
+        if (signal.aborted) return;
+
+        setError(err.response?.status === 403
+          ? "Nie masz uprawnień do wyświetlenia spółek."
+          : "Nie udało się pobrać listy spółek.");
+      })
+      .finally(() => {
+        if (!signal.aborted) setLoading(false);
+      });
+
+    return () => controller.abort();
   }, [loadingUser, canManageCompanies]);
 
   useEffect(() => {
@@ -125,7 +112,7 @@ function AdminCompaniesPage({ onLogout }) {
     }
   };
 
-  if (loadingUser || loading) {
+  if (loadingUser || (canManageCompanies && loading)) {
     return (
       <div className="dashboard-layout">
         <Sidebar onLogout={onLogout} />
