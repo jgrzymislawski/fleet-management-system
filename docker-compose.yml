@@ -47,7 +47,7 @@ services:
         "0.0.0.0:8000"
       ]
     ports:
-      - "127.0.0.1:8000:8000"
+      - "127.0.0.1:${FLOTISH_BACKEND_PORT:-8000}:8000"
     env_file:
       - ./backend/.env
     environment:
@@ -67,7 +67,7 @@ services:
     build:
       context: ./frontend
     ports:
-      - "127.0.0.1:5173:80"
+      - "127.0.0.1:${FLOTISH_FRONTEND_PORT:-5173}:80"
     volumes:
       - ./deploy/nginx.dev-api.conf:/etc/nginx/flotish/dev-api.conf:ro
     depends_on:
