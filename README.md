@@ -186,34 +186,6 @@ Use the organization administrator account to sign in to the Flotish frontend.
 | API readiness check | http://localhost:5173/api/health/ready/ |
 | Django Admin | http://localhost:8000/admin/ |
 
-### Changing local ports
-
-If the default ports are already in use, create or update the root `.env` file next to `docker-compose.yml`:
-
-```dotenv
-FLOTISH_BACKEND_PORT=8001
-FLOTISH_FRONTEND_PORT=5174
-```
-
-Update the following variables in `backend/.env`:
-
-```dotenv
-CORS_ALLOWED_ORIGINS=http://localhost:5174
-CSRF_TRUSTED_ORIGINS=http://localhost:5174
-```
-
-Restart the services:
-
-```bash
-docker compose up -d
-docker compose ps
-```
-
-The application will be available at:
-
-- Frontend: http://localhost:5174
-- Django Admin: http://localhost:8001/admin/
-
 ### Stop the application
 
 ```bash
