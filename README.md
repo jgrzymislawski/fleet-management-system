@@ -14,7 +14,6 @@ The system helps companies manage their vehicles, drivers, maintenance records, 
 - Automated email notifications and alerts
 - Fleet statistics and PDF/Excel reports
 - Activity logs and user management
-- JWT authentication with HttpOnly cookies
 
 ## Tech Stack
 
