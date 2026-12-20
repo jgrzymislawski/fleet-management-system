@@ -21,7 +21,6 @@ The system helps companies manage their vehicles, drivers, maintenance records, 
 - React 19
 - JavaScript
 - Vite
-- Tailwind CSS
 
 **Backend**
 - Python 3.13
@@ -147,3 +146,5 @@ curl --fail --silent --show-error https://flotish.pl/api/health/ready/
 Sign in with a test organization account. Check that the dashboard opens,
 a protected document opens through the application, and signing out requires
 a new sign-in to open the dashboard again.
+
+**Live application:** https://flotish.pl
