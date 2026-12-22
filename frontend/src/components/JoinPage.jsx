@@ -183,7 +183,15 @@ function JoinPage() {
                 Administratorem danych z formularza jest Jakub Grzymisławski
                 (Flotish). Dane wykorzystujemy do obsługi zgłoszenia i kontaktu
                 w sprawie usługi. Szczegóły, w tym informacje o Twoich prawach,
-                znajdziesz w <Link to="/polityka-prywatnosci" target="_blank" rel="noopener noreferrer">polityce prywatności (nowa karta)</Link>.
+                znajdziesz w{" "}
+                <Link
+                  to="/polityka-prywatnosci"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="polityce prywatności (otwiera się w nowej karcie)"
+                >
+                  polityce prywatności
+                </Link>.
                 Nie przesyłaj w formularzu danych kierowców ani dokumentacji medycznej.
               </p>
 

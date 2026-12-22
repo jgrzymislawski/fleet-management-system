@@ -29,6 +29,7 @@ body {
     margin: 0;
     min-width: 320px;
     min-height: 100vh;
+    min-height: 100dvh;
     background-color: var(--bg-main);
     font-family: 'Poppins', sans-serif;
     color: var(--text-main);
@@ -36,6 +37,7 @@ body {
 
 #root {
     min-height: 100vh;
+    min-height: 100dvh;
 }
 
 button,
