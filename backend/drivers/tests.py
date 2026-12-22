@@ -372,6 +372,42 @@ class DriverSecurityTests(
         self.assertEqual(response.status_code, status.HTTP_200_OK, response.data)
         self.assertEqual(response.data["imported"], 2, response.data)
 
+    def test_import_validation_errors_use_polish_field_labels(self):
+        from io import BytesIO
+        from django.core.files.uploadedfile import SimpleUploadedFile
+        from openpyxl import Workbook
+        from .import_utils import DRIVER_IMPORT_HEADERS
+
+        self.authenticate(self.admin_a)
+        workbook = Workbook()
+        workbook.active.append(DRIVER_IMPORT_HEADERS)
+        workbook.active.append(["", "Import"])
+        workbook.active.append(["Anna", ""])
+        workbook.active.append(["", "", "IMPORT-TEST"])
+        workbook.active.append([" ", " ", "IMPORT-TEST-2"])
+        workbook.active.append(["Piotr", "Import", "", "XYZ"])
+        workbook.active.append(["Ewa", "Import"])
+        stream = BytesIO()
+        workbook.save(stream)
+        upload = SimpleUploadedFile(
+            "drivers.xlsx", stream.getvalue(),
+            content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        )
+
+        response = self.client.post("/api/drivers/import/", {"file": upload}, format="multipart")
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK, response.data)
+        self.assertEqual(response.data["imported"], 1, response.data)
+        self.assertEqual(response.data["errors_count"], 5, response.data)
+
+        errors = {error["row"]: error["message"] for error in response.data["errors"]}
+        self.assertEqual(errors[2], "Imię jest wymagane.")
+        self.assertEqual(errors[3], "Nazwisko jest wymagane.")
+        self.assertEqual(errors[4], "Imię jest wymagane. Nazwisko jest wymagane.")
+        self.assertEqual(errors[5], "Imię jest wymagane. Nazwisko jest wymagane.")
+        self.assertIn("Kategorie prawa jazdy:", errors[6])
+        self.assertNotIn("license_categories", errors[6])
+
     def test_invalid_license_category_is_rejected(
         self,
     ):

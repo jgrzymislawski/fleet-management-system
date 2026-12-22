@@ -571,3 +571,133 @@
     font-size: 13px;
   }
 }
+
+.vehicle-delete-dialog {
+  position: fixed;
+  inset: 0;
+  width: min(420px, calc(100% - 40px));
+  max-width: none;
+  max-height: calc(100% - 40px);
+  margin: auto;
+  padding: 30px;
+  box-sizing: border-box;
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+  border: 1px solid #E1DAD4;
+  border-radius: 14px;
+  background-color: #FAF5F2;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.22);
+  text-align: center;
+}
+
+.vehicle-delete-dialog::backdrop {
+  background: rgba(20, 20, 20, 0.45);
+  backdrop-filter: blur(2px);
+}
+
+.vehicle-delete-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  margin: 0 auto 18px;
+  border-radius: 50%;
+  background-color: #FCE8E8;
+  color: #A33A3A;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.vehicle-delete-dialog h2 {
+  margin: 0 0 10px;
+  font-size: 22px;
+  font-weight: 600;
+  color: #1A1A1A;
+}
+
+.vehicle-delete-dialog p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.6;
+  color: #6A625C;
+}
+
+.vehicle-delete-dialog .vehicle-delete-warning {
+  margin-top: 16px;
+  color: #8B4A4A;
+}
+
+.vehicle-delete-dialog .vehicle-delete-error {
+  margin-top: 16px;
+  padding: 10px;
+  border: 1px solid #E6C6C2;
+  border-radius: 7px;
+  background-color: #F7E8E6;
+  color: #7A3732;
+}
+
+.vehicle-delete-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 26px;
+}
+
+.vehicle-delete-cancel,
+.vehicle-delete-confirm {
+  min-width: 120px;
+  padding: 10px 16px;
+  border-radius: 7px;
+  font-family: "Poppins", sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.vehicle-delete-cancel {
+  border: 1px solid #CFC8C2;
+  background: transparent;
+  color: #1A1A1A;
+}
+
+.vehicle-delete-cancel:hover:not(:disabled) {
+  background-color: #EEE8E2;
+}
+
+.vehicle-delete-confirm {
+  border: none;
+  background-color: #A33A3A;
+  color: #FFFFFF;
+}
+
+.vehicle-delete-confirm:hover:not(:disabled) {
+  background-color: #8F3131;
+}
+
+.vehicle-delete-cancel:disabled,
+.vehicle-delete-confirm:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.vehicle-delete-cancel:focus-visible,
+.vehicle-delete-confirm:focus-visible {
+  outline: 2px solid #1A1A1A;
+  outline-offset: 3px;
+}
+
+@media (max-width: 600px) {
+  .vehicle-delete-dialog {
+    padding: 24px 20px;
+  }
+
+  .vehicle-delete-actions {
+    flex-direction: column-reverse;
+  }
+
+  .vehicle-delete-cancel,
+  .vehicle-delete-confirm {
+    width: 100%;
+  }
+}

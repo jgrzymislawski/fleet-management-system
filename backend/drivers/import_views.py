@@ -36,6 +36,40 @@ logger = logging.getLogger(__name__)
 MAX_IMPORT_FILE_SIZE = 5 * 1024 * 1024
 MAX_IMPORT_ROWS = 5000
 
+DRIVER_IMPORT_FIELD_LABELS = {
+    "first_name": "Imię",
+    "last_name": "Nazwisko",
+    "license_number": "Numer prawa jazdy",
+    "license_categories": "Kategorie prawa jazdy",
+    "license_expiry_date": "Ważność prawa jazdy",
+    "medical_exam_expiry_date": "Badania lekarskie",
+    "phone_number": "Telefon",
+    "hired_at": "Data zatrudnienia",
+}
+DRIVER_IMPORT_REQUIRED_MESSAGES = {
+    "first_name": "Imię jest wymagane.",
+    "last_name": "Nazwisko jest wymagane.",
+}
+
+
+def format_driver_import_errors(serializer_errors):
+    messages = []
+    for field, field_errors in serializer_errors.items():
+        for field_error in field_errors:
+            if (
+                field in DRIVER_IMPORT_REQUIRED_MESSAGES
+                and getattr(field_error, "code", None) in {"blank", "required", "null"}
+            ):
+                messages.append(DRIVER_IMPORT_REQUIRED_MESSAGES[field])
+            elif field in DRIVER_IMPORT_FIELD_LABELS:
+                messages.append(
+                    f"{DRIVER_IMPORT_FIELD_LABELS[field]}: {field_error}"
+                )
+            else:
+                messages.append(str(field_error))
+
+    return " ".join(messages)
+
 
 def get_membership(user):
     if not getattr(
@@ -508,24 +542,8 @@ class DriverImportView(
                     )
 
                     if not serializer.is_valid():
-                        messages = []
-
-                        for (
-                            field,
-                            field_errors,
-                        ) in serializer.errors.items():
-                            for field_error in field_errors:
-                                messages.append(
-                                    (
-                                        f"{field}: "
-                                        f"{field_error}"
-                                    )
-                                )
-
                         raise ValueError(
-                            " ".join(
-                                messages
-                            )
+                            format_driver_import_errors(serializer.errors)
                         )
 
                     with transaction.atomic():

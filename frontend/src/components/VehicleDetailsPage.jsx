@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import Sidebar from "./sidebar/Sidebar";
 import apiClient from "../api/client";
@@ -6,6 +6,80 @@ import { fetchAllPages } from "../api/pagination";
 import { useAuth } from "../context/AuthContext";
 import { canViewDrivers } from "../context/dataScope";
 import "./VehicleDetailsPage.css";
+
+function VehicleItemDeleteDialog({
+  isDocument,
+  name,
+  deleting,
+  error,
+  onCancel,
+  onConfirm,
+}) {
+  const dialogRef = useRef(null);
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    dialog.showModal();
+    return () => dialog.close();
+  }, []);
+
+  return (
+    <dialog
+      ref={dialogRef}
+      className="vehicle-delete-dialog"
+      aria-labelledby="vehicle-delete-title"
+      aria-describedby="vehicle-delete-description"
+      aria-busy={deleting}
+      onCancel={(event) => {
+        event.preventDefault();
+        if (!deleting) onCancel();
+      }}
+    >
+      <div className="vehicle-delete-icon" aria-hidden="true">
+        !
+      </div>
+
+      <h2 id="vehicle-delete-title">
+        {isDocument ? "Usunąć dokument?" : "Usunąć wpis?"}
+      </h2>
+
+      <p id="vehicle-delete-description">
+        Czy na pewno chcesz usunąć {isDocument ? "dokument" : "wpis"}{" "}
+        <strong>{name}</strong>?
+      </p>
+
+      <p className="vehicle-delete-warning">
+        Tej operacji nie można cofnąć z poziomu aplikacji.
+      </p>
+
+      {error && (
+        <p className="vehicle-delete-error" role="alert">
+          {error}
+        </p>
+      )}
+
+      <div className="vehicle-delete-actions">
+        <button
+          type="button"
+          className="vehicle-delete-cancel"
+          onClick={onCancel}
+          disabled={deleting}
+        >
+          Anuluj
+        </button>
+
+        <button
+          type="button"
+          className="vehicle-delete-confirm"
+          onClick={onConfirm}
+          disabled={deleting}
+        >
+          {deleting ? "Usuwanie..." : isDocument ? "Usuń dokument" : "Usuń wpis"}
+        </button>
+      </div>
+    </dialog>
+  );
+}
 
 function VehicleDetailsPage({ onLogout }) {
   const navigate = useNavigate();
@@ -25,6 +99,9 @@ function VehicleDetailsPage({ onLogout }) {
 
   const [exportingPdf, setExportingPdf] = useState(false);
   const [openingDocumentId, setOpeningDocumentId] = useState(null);
+  const [deleteTarget, setDeleteTarget] = useState(null);
+  const [deletingItem, setDeletingItem] = useState(false);
+  const [deleteError, setDeleteError] = useState("");
 
   useEffect(() => {
     const loadVehicle = async () => {
@@ -284,57 +361,53 @@ function VehicleDetailsPage({ onLogout }) {
     return "Brak przypisanego kierowcy";
   };
 
-  const handleDeleteServiceRecord = async (record) => {
-    const confirmed = window.confirm(
-      `Czy na pewno chcesz usunąć wpis "${record.title}"?`,
-    );
-
-    if (!confirmed) {
-      return;
-    }
-
-    try {
-      setActionError("");
-
-      await apiClient.delete(`service-records/${record.id}/`);
-
-      setServiceRecords((currentRecords) =>
-        currentRecords.filter(
-          (currentRecord) => currentRecord.id !== record.id,
-        ),
-      );
-    } catch (err) {
-      console.error("Błąd usuwania wpisu serwisowego:", err);
-
-      setActionError("Nie udało się usunąć wpisu serwisowego.");
-    }
+  const openDeleteDialog = (type, item) => {
+    setDeleteError("");
+    setDeleteTarget({ type, item });
   };
 
-  const handleDeleteDocument = async (vehicleDocument) => {
-    const documentName = getDocumentTypeName(vehicleDocument.document_type);
+  const closeDeleteDialog = () => {
+    if (deletingItem) return;
+    setDeleteTarget(null);
+    setDeleteError("");
+  };
 
-    const confirmed = window.confirm(
-      `Czy na pewno chcesz usunąć dokument "${documentName}"?`,
-    );
+  const confirmDelete = async () => {
+    if (!deleteTarget || deletingItem) return;
 
-    if (!confirmed) {
-      return;
-    }
+    const { type, item } = deleteTarget;
+    const isDocument = type === "document";
 
     try {
+      setDeletingItem(true);
+      setDeleteError("");
       setActionError("");
 
-      await apiClient.delete(`vehicle-documents/${vehicleDocument.id}/`);
+      if (isDocument) {
+        await apiClient.delete(`vehicle-documents/${item.id}/`);
 
-      setDocuments((currentDocuments) =>
-        currentDocuments.filter(
-          (currentDocument) => currentDocument.id !== vehicleDocument.id,
-        ),
-      );
+        setDocuments((currentDocuments) =>
+          currentDocuments.filter((document) => document.id !== item.id),
+        );
+      } else {
+        await apiClient.delete(`service-records/${item.id}/`);
+
+        setServiceRecords((currentRecords) =>
+          currentRecords.filter((record) => record.id !== item.id),
+        );
+      }
+
+      setDeleteTarget(null);
     } catch (err) {
-      console.error("Błąd usuwania dokumentu:", err);
+      console.error("Błąd usuwania:", err);
 
-      setActionError("Nie udało się usunąć dokumentu.");
+      setDeleteError(
+        isDocument
+          ? "Nie udało się usunąć dokumentu."
+          : "Nie udało się usunąć wpisu serwisowego.",
+      );
+    } finally {
+      setDeletingItem(false);
     }
   };
 
@@ -785,7 +858,7 @@ function VehicleDetailsPage({ onLogout }) {
                       <button
                         type="button"
                         className="vehicle-service-delete"
-                        onClick={() => handleDeleteServiceRecord(record)}
+                        onClick={() => openDeleteDialog("service", record)}
                       >
                         Usuń
                       </button>
@@ -901,7 +974,7 @@ function VehicleDetailsPage({ onLogout }) {
                         <button
                           type="button"
                           className="vehicle-service-delete"
-                          onClick={() => handleDeleteDocument(vehicleDocument)}
+                          onClick={() => openDeleteDialog("document", vehicleDocument)}
                         >
                           Usuń
                         </button>
@@ -917,6 +990,23 @@ function VehicleDetailsPage({ onLogout }) {
             </div>
           )}
         </div>
+        {deleteTarget && (
+          <VehicleItemDeleteDialog
+            isDocument={deleteTarget.type === "document"}
+            name={
+              deleteTarget.type === "document"
+                ? getDocumentTypeName(deleteTarget.item.document_type) +
+                  (deleteTarget.item.document_number
+                    ? ` (${deleteTarget.item.document_number})`
+                    : "")
+                : deleteTarget.item.title
+            }
+            deleting={deletingItem}
+            error={deleteError}
+            onCancel={closeDeleteDialog}
+            onConfirm={confirmDelete}
+          />
+        )}
       </main>
     </div>
   );

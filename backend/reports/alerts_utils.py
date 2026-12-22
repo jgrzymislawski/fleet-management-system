@@ -1,30 +1,13 @@
 from decimal import Decimal
-from io import BytesIO
 from xml.sax.saxutils import escape
-
-from django.utils import timezone
 
 from openpyxl import Workbook
 from openpyxl.styles import Alignment, Font
 
 from config.spreadsheet_security import sanitize_workbook
 
-from reportlab.lib import colors
+from config.pdf_style import FlotishPdf
 from reportlab.lib.pagesizes import A4, landscape
-from reportlab.lib.styles import (
-    ParagraphStyle,
-    getSampleStyleSheet,
-)
-from reportlab.lib.units import mm
-from reportlab.platypus import (
-    SimpleDocTemplate,
-    Paragraph,
-    Spacer,
-    Table,
-    TableStyle,
-)
-
-from vehicles.pdf_utils import register_fonts
 
 
 DANGEROUS_FORMULA_PREFIXES = (
@@ -315,514 +298,45 @@ def create_alerts_report_workbook(
     return sanitize_workbook(workbook)
 
 
-def create_alerts_report_pdf(
-    alerts,
-    filters,
-):
-    register_fonts()
-
-    summary = calculate_alert_summary(
-        alerts
-    )
-
-    output = BytesIO()
-
-    document = SimpleDocTemplate(
-        output,
+def create_alerts_report_pdf(alerts, filters):
+    summary = calculate_alert_summary(alerts)
+    report = FlotishPdf(
+        title="Flotish - raport terminów i alertów",
+        heading="TERMINY I ALERTY",
+        subject="Raport terminów i alertów",
         pagesize=landscape(A4),
-        rightMargin=12 * mm,
-        leftMargin=12 * mm,
-        topMargin=14 * mm,
-        bottomMargin=14 * mm,
-        title=(
-            "Flotish - raport terminów i alertów"
-        ),
-        author="Flotish",
     )
-
-    styles = getSampleStyleSheet()
-
-    title_style = ParagraphStyle(
-        "AlertsReportTitle",
-        parent=styles["Title"],
-        fontName="DejaVuSans-Bold",
-        fontSize=19,
-        leading=24,
-        textColor=colors.HexColor(
-            "#1A1A1A"
-        ),
-        spaceAfter=4 * mm,
-    )
-
-    section_style = ParagraphStyle(
-        "AlertsReportSection",
-        parent=styles["Heading2"],
-        fontName="DejaVuSans-Bold",
-        fontSize=12,
-        leading=16,
-        spaceBefore=5 * mm,
-        spaceAfter=3 * mm,
-    )
-
-    normal_style = ParagraphStyle(
-        "AlertsReportNormal",
-        parent=styles["Normal"],
-        fontName="DejaVuSans",
-        fontSize=7,
-        leading=10,
-        textColor=colors.HexColor(
-            "#1A1A1A"
-        ),
-    )
-
-    story = []
-
-    story.append(
-        Paragraph(
-            (
-                "FLOTISH - RAPORT "
-                "TERMINÓW I ALERTÓW"
-            ),
-            title_style,
-        )
-    )
-
-    filters_data = [
-        [
-            "Kategoria",
-            safe_pdf_text(
-                filters.get(
-                    "category_name"
-                )
-                or "Wszystkie"
-            ),
-            "Pilność",
-            safe_pdf_text(
-                filters.get(
-                    "status_name"
-                )
-                or "Wszystkie"
-            ),
-        ],
-        [
-            "Spółka",
-            safe_pdf_text(
-                filters.get(
-                    "company_name"
-                )
-                or "Wszystkie"
-            ),
-            "Oddział",
-            safe_pdf_text(
-                filters.get(
-                    "branch"
-                )
-                or "Wszystkie"
-            ),
-        ],
-        [
-            "Pojazd",
-            safe_pdf_text(
-                filters.get(
-                    "vehicle_name"
-                )
-                or "Wszystkie"
-            ),
-            "",
-            "",
-        ],
-    ]
-
-    filters_table = Table(
-        filters_data,
-        colWidths=[
-            30 * mm,
-            75 * mm,
-            30 * mm,
-            100 * mm,
-        ],
-    )
-
-    filters_table.setStyle(
-        TableStyle(
-            [
-                (
-                    "FONTNAME",
-                    (0, 0),
-                    (-1, -1),
-                    "DejaVuSans",
-                ),
-                (
-                    "FONTNAME",
-                    (0, 0),
-                    (0, -1),
-                    "DejaVuSans-Bold",
-                ),
-                (
-                    "FONTNAME",
-                    (2, 0),
-                    (2, -1),
-                    "DejaVuSans-Bold",
-                ),
-                (
-                    "BACKGROUND",
-                    (0, 0),
-                    (0, -1),
-                    colors.HexColor(
-                        "#EEE8E2"
-                    ),
-                ),
-                (
-                    "BACKGROUND",
-                    (2, 0),
-                    (2, -1),
-                    colors.HexColor(
-                        "#EEE8E2"
-                    ),
-                ),
-                (
-                    "GRID",
-                    (0, 0),
-                    (-1, -1),
-                    0.4,
-                    colors.HexColor(
-                        "#D8D1CA"
-                    ),
-                ),
-                (
-                    "FONTSIZE",
-                    (0, 0),
-                    (-1, -1),
-                    8,
-                ),
-                (
-                    "TOPPADDING",
-                    (0, 0),
-                    (-1, -1),
-                    6,
-                ),
-                (
-                    "BOTTOMPADDING",
-                    (0, 0),
-                    (-1, -1),
-                    6,
-                ),
-            ]
-        )
-    )
-
-    story.append(
-        filters_table
-    )
-
-    story.append(
-        Paragraph(
-            "Podsumowanie",
-            section_style,
-        )
-    )
-
-    summary_data = [
-        [
-            "Wszystkie",
-            str(
-                summary["total"]
-            ),
-            "Po terminie",
-            str(
-                summary["expired"]
-            ),
-        ],
-        [
-            "Do 7 dni",
-            str(
-                summary[
-                    "within_7_days"
-                ]
-            ),
-            "8-30 dni",
-            str(
-                summary[
-                    "within_30_days"
-                ]
-            ),
-        ],
-    ]
-
-    summary_table = Table(
-        summary_data,
-        colWidths=[
-            42 * mm,
-            35 * mm,
-            42 * mm,
-            35 * mm,
-        ],
-    )
-
-    summary_table.setStyle(
-        TableStyle(
-            [
-                (
-                    "FONTNAME",
-                    (0, 0),
-                    (-1, -1),
-                    "DejaVuSans",
-                ),
-                (
-                    "FONTNAME",
-                    (0, 0),
-                    (0, -1),
-                    "DejaVuSans-Bold",
-                ),
-                (
-                    "FONTNAME",
-                    (2, 0),
-                    (2, -1),
-                    "DejaVuSans-Bold",
-                ),
-                (
-                    "BACKGROUND",
-                    (0, 0),
-                    (0, -1),
-                    colors.HexColor(
-                        "#EEE8E2"
-                    ),
-                ),
-                (
-                    "BACKGROUND",
-                    (2, 0),
-                    (2, -1),
-                    colors.HexColor(
-                        "#EEE8E2"
-                    ),
-                ),
-                (
-                    "GRID",
-                    (0, 0),
-                    (-1, -1),
-                    0.4,
-                    colors.HexColor(
-                        "#D8D1CA"
-                    ),
-                ),
-                (
-                    "FONTSIZE",
-                    (0, 0),
-                    (-1, -1),
-                    8,
-                ),
-                (
-                    "TOPPADDING",
-                    (0, 0),
-                    (-1, -1),
-                    6,
-                ),
-                (
-                    "BOTTOMPADDING",
-                    (0, 0),
-                    (-1, -1),
-                    6,
-                ),
-            ]
-        )
-    )
-
-    story.append(
-        summary_table
-    )
-
-    story.append(
-        Paragraph(
-            "Alerty",
-            section_style,
-        )
-    )
-
+    report.section("Wybrane filtry")
+    report.details([
+        ("Kategoria", filters.get("category_name") or "Wszystkie"),
+        ("Pilność", filters.get("status_name") or "Wszystkie"),
+        ("Spółka", filters.get("company_name") or "Wszystkie"),
+        ("Oddział", filters.get("branch") or "Wszystkie"),
+        ("Pojazd", filters.get("vehicle_name") or "Wszystkie"),
+    ])
+    report.section("Podsumowanie")
+    report.details([
+        ("Wszystkie", str(summary["total"])),
+        ("Po terminie", str(summary["expired"])),
+        ("Do 7 dni", str(summary["within_7_days"])),
+        ("8-30 dni", str(summary["within_30_days"])),
+    ], cards=True)
+    report.section("Alerty")
     if alerts:
         rows = [
             [
-                "Kategoria",
-                "Obiekt",
-                "Typ",
-                "Termin",
-                "Pozostało",
-                "Spółka",
-                "Oddział",
+                get_category_name(alert["category"]),
+                report.multiline(alert["name"], alert["secondary"]),
+                alert["type"],
+                format_date(alert["date"]),
+                alert["days_text"],
+                alert.get("company_name") or "-",
+                alert.get("branch") or "-",
             ]
+            for alert in alerts
         ]
-
-        for alert in alerts:
-            rows.append(
-                [
-                    get_category_name(
-                        alert[
-                            "category"
-                        ]
-                    ),
-                    Paragraph(
-                        (
-                            f"<b>{safe_pdf_text(alert['name'])}</b>"
-                            f"<br/>{safe_pdf_text(alert['secondary'])}"
-                        ),
-                        normal_style,
-                    ),
-                    Paragraph(
-                        safe_pdf_text(
-                            alert["type"]
-                        ),
-                        normal_style,
-                    ),
-                    format_date(
-                        alert["date"]
-                    ),
-                    Paragraph(
-                        safe_pdf_text(
-                            alert[
-                                "days_text"
-                            ]
-                        ),
-                        normal_style,
-                    ),
-                    Paragraph(
-                        (
-                            safe_pdf_text(
-                                alert.get(
-                                    "company_name"
-                                )
-                                or "-"
-                            )
-                        ),
-                        normal_style,
-                    ),
-                    Paragraph(
-                        (
-                            safe_pdf_text(
-                                alert.get(
-                                    "branch"
-                                )
-                                or "-"
-                            )
-                        ),
-                        normal_style,
-                    ),
-                ]
-            )
-
-        table = Table(
-            rows,
-            repeatRows=1,
-            colWidths=[
-                24 * mm,
-                48 * mm,
-                48 * mm,
-                27 * mm,
-                38 * mm,
-                46 * mm,
-                36 * mm,
-            ],
-        )
-
-        table.setStyle(
-            TableStyle(
-                [
-                    (
-                        "FONTNAME",
-                        (0, 0),
-                        (-1, -1),
-                        "DejaVuSans",
-                    ),
-                    (
-                        "FONTNAME",
-                        (0, 0),
-                        (-1, 0),
-                        "DejaVuSans-Bold",
-                    ),
-                    (
-                        "BACKGROUND",
-                        (0, 0),
-                        (-1, 0),
-                        colors.HexColor(
-                            "#EEE8E2"
-                        ),
-                    ),
-                    (
-                        "GRID",
-                        (0, 0),
-                        (-1, -1),
-                        0.4,
-                        colors.HexColor(
-                            "#D8D1CA"
-                        ),
-                    ),
-                    (
-                        "FONTSIZE",
-                        (0, 0),
-                        (-1, -1),
-                        7,
-                    ),
-                    (
-                        "VALIGN",
-                        (0, 0),
-                        (-1, -1),
-                        "TOP",
-                    ),
-                    (
-                        "TOPPADDING",
-                        (0, 0),
-                        (-1, -1),
-                        5,
-                    ),
-                    (
-                        "BOTTOMPADDING",
-                        (0, 0),
-                        (-1, -1),
-                        5,
-                    ),
-                ]
-            )
-        )
-
-        story.append(
-            table
-        )
-
+        report.table(["Kategoria", "Obiekt", "Typ", "Termin", "Pozostało", "Spółka", "Oddział"],
+                     rows, [24, 48, 48, 27, 38, 46, 36])
     else:
-        story.append(
-            Paragraph(
-                (
-                    "Brak alertów spełniających "
-                    "wybrane kryteria."
-                ),
-                normal_style,
-            )
-        )
-
-    story.append(
-        Spacer(
-            1,
-            8 * mm,
-        )
-    )
-
-    generated_at = timezone.localtime(
-        timezone.now()
-    )
-
-    story.append(
-        Paragraph(
-            (
-                "Raport wygenerowano "
-                "w systemie Flotish: "
-                f"{generated_at.strftime('%d.%m.%Y %H:%M')}"
-            ),
-            normal_style,
-        )
-    )
-
-    document.build(
-        story
-    )
-
-    output.seek(0)
-
-    return output
+        report.text("Brak alertów spełniających wybrane kryteria.")
+    return report.build()

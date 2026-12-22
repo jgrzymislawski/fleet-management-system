@@ -1,30 +1,13 @@
 from decimal import Decimal
-from io import BytesIO
 from xml.sax.saxutils import escape
-
-from django.utils import timezone
 
 from openpyxl import Workbook
 from openpyxl.styles import Alignment, Font
 
 from config.spreadsheet_security import sanitize_workbook
 
-from reportlab.lib import colors
+from config.pdf_style import FlotishPdf
 from reportlab.lib.pagesizes import A4, landscape
-from reportlab.lib.styles import (
-    ParagraphStyle,
-    getSampleStyleSheet,
-)
-from reportlab.lib.units import mm
-from reportlab.platypus import (
-    SimpleDocTemplate,
-    Paragraph,
-    Spacer,
-    Table,
-    TableStyle,
-)
-
-from vehicles.pdf_utils import register_fonts
 
 
 DANGEROUS_FORMULA_PREFIXES = (
@@ -300,453 +283,49 @@ def create_service_costs_workbook(
     return sanitize_workbook(workbook)
 
 
-def create_service_costs_pdf(
-    service_records,
-    filters,
-):
-    register_fonts()
-
-    summary = calculate_service_summary(
-        service_records
-    )
-
-    output = BytesIO()
-
-    document = SimpleDocTemplate(
-        output,
-        pagesize=landscape(A4),
-        rightMargin=12 * mm,
-        leftMargin=12 * mm,
-        topMargin=14 * mm,
-        bottomMargin=14 * mm,
+def create_service_costs_pdf(service_records, filters):
+    summary = calculate_service_summary(service_records)
+    report = FlotishPdf(
         title="Flotish - raport kosztów serwisowych",
-        author="Flotish",
+        heading="KOSZTY SERWISOWE",
+        subject="Raport kosztów serwisowych",
+        pagesize=landscape(A4),
     )
-
-    styles = getSampleStyleSheet()
-
-    title_style = ParagraphStyle(
-        "ReportTitle",
-        parent=styles["Title"],
-        fontName="DejaVuSans-Bold",
-        fontSize=19,
-        leading=24,
-        textColor=colors.HexColor("#1A1A1A"),
-        spaceAfter=4 * mm,
-    )
-
-    normal_style = ParagraphStyle(
-        "ReportNormal",
-        parent=styles["Normal"],
-        fontName="DejaVuSans",
-        fontSize=8,
-        leading=11,
-    )
-
-    section_style = ParagraphStyle(
-        "ReportSection",
-        parent=styles["Heading2"],
-        fontName="DejaVuSans-Bold",
-        fontSize=12,
-        leading=16,
-        spaceBefore=5 * mm,
-        spaceAfter=3 * mm,
-    )
-
-    story = []
-
-    story.append(
-        Paragraph(
-            "FLOTISH - RAPORT KOSZTÓW SERWISOWYCH",
-            title_style,
-        )
-    )
-
-    filters_data = [
-        [
-            "Zakres dat",
-            (
-                f"{filters.get('date_from') or 'bez ograniczenia'}"
-                f" - "
-                f"{filters.get('date_to') or 'bez ograniczenia'}"
-            ),
-            "Spółka",
-            safe_pdf_text(
-                filters.get("company_name") or "Wszystkie"
-            ),
-        ],
-        [
-            "Oddział",
-            safe_pdf_text(
-                filters.get("branch") or "Wszystkie"
-            ),
-            "Pojazd",
-            safe_pdf_text(
-                filters.get("vehicle_name") or "Wszystkie"
-            ),
-        ],
-    ]
-
-    filters_table = Table(
-        filters_data,
-        colWidths=[
-            30 * mm,
-            70 * mm,
-            30 * mm,
-            105 * mm,
-        ],
-    )
-
-    filters_table.setStyle(
-        TableStyle(
-            [
-                (
-                    "FONTNAME",
-                    (0, 0),
-                    (-1, -1),
-                    "DejaVuSans",
-                ),
-                (
-                    "FONTNAME",
-                    (0, 0),
-                    (0, -1),
-                    "DejaVuSans-Bold",
-                ),
-                (
-                    "FONTNAME",
-                    (2, 0),
-                    (2, -1),
-                    "DejaVuSans-Bold",
-                ),
-                (
-                    "BACKGROUND",
-                    (0, 0),
-                    (0, -1),
-                    colors.HexColor("#EEE8E2"),
-                ),
-                (
-                    "BACKGROUND",
-                    (2, 0),
-                    (2, -1),
-                    colors.HexColor("#EEE8E2"),
-                ),
-                (
-                    "GRID",
-                    (0, 0),
-                    (-1, -1),
-                    0.4,
-                    colors.HexColor("#D8D1CA"),
-                ),
-                (
-                    "FONTSIZE",
-                    (0, 0),
-                    (-1, -1),
-                    8,
-                ),
-                (
-                    "TOPPADDING",
-                    (0, 0),
-                    (-1, -1),
-                    6,
-                ),
-                (
-                    "BOTTOMPADDING",
-                    (0, 0),
-                    (-1, -1),
-                    6,
-                ),
-            ]
-        )
-    )
-
-    story.append(filters_table)
-
-    story.append(
-        Paragraph(
-            "Podsumowanie",
-            section_style,
-        )
-    )
-
-    most_expensive_text = "Brak"
-
-    if summary["most_expensive"]:
-        most_expensive = (
-            summary["most_expensive"]
-        )
-
-        most_expensive_text = (
-            f"{safe_pdf_text(most_expensive.title)} "
-            f"({format_money(most_expensive.cost)})"
-        )
-
-    summary_data = [
-        [
-            "Liczba wpisów",
-            str(summary["record_count"]),
-            "Łączny koszt",
-            format_money(
-                summary["total_cost"]
-            ),
-        ],
-        [
-            "Średni koszt",
-            format_money(
-                summary["average_cost"]
-            ),
-            "Najdroższy wpis",
-            most_expensive_text,
-        ],
-    ]
-
-    summary_table = Table(
-        summary_data,
-        colWidths=[
-            35 * mm,
-            55 * mm,
-            35 * mm,
-            110 * mm,
-        ],
-    )
-
-    summary_table.setStyle(
-        TableStyle(
-            [
-                (
-                    "FONTNAME",
-                    (0, 0),
-                    (-1, -1),
-                    "DejaVuSans",
-                ),
-                (
-                    "FONTNAME",
-                    (0, 0),
-                    (0, -1),
-                    "DejaVuSans-Bold",
-                ),
-                (
-                    "FONTNAME",
-                    (2, 0),
-                    (2, -1),
-                    "DejaVuSans-Bold",
-                ),
-                (
-                    "BACKGROUND",
-                    (0, 0),
-                    (0, -1),
-                    colors.HexColor("#EEE8E2"),
-                ),
-                (
-                    "BACKGROUND",
-                    (2, 0),
-                    (2, -1),
-                    colors.HexColor("#EEE8E2"),
-                ),
-                (
-                    "GRID",
-                    (0, 0),
-                    (-1, -1),
-                    0.4,
-                    colors.HexColor("#D8D1CA"),
-                ),
-                (
-                    "FONTSIZE",
-                    (0, 0),
-                    (-1, -1),
-                    8,
-                ),
-                (
-                    "TOPPADDING",
-                    (0, 0),
-                    (-1, -1),
-                    6,
-                ),
-                (
-                    "BOTTOMPADDING",
-                    (0, 0),
-                    (-1, -1),
-                    6,
-                ),
-            ]
-        )
-    )
-
-    story.append(summary_table)
-
-    story.append(
-        Paragraph(
-            "Historia serwisowa",
-            section_style,
-        )
-    )
-
+    report.section("Wybrane filtry")
+    report.details([
+        ("Zakres dat", f"{filters.get('date_from') or 'bez ograniczenia'} - "
+         f"{filters.get('date_to') or 'bez ograniczenia'}"),
+        ("Spółka", filters.get("company_name") or "Wszystkie"),
+        ("Oddział", filters.get("branch") or "Wszystkie"),
+        ("Pojazd", filters.get("vehicle_name") or "Wszystkie"),
+    ])
+    most_expensive = summary["most_expensive"]
+    report.section("Podsumowanie")
+    report.details([
+        ("Liczba wpisów", str(summary["record_count"])),
+        ("Łączny koszt", format_money(summary["total_cost"])),
+        ("Średni koszt", format_money(summary["average_cost"])),
+        ("Najdroższy wpis", f"{most_expensive.title} ({format_money(most_expensive.cost)})"
+         if most_expensive else "Brak"),
+    ], cards=True)
+    report.section("Historia serwisowa")
     if summary["records"]:
-        rows = [
-            [
-                "Data",
-                "Pojazd",
-                "Rejestracja",
-                "Spółka",
-                "Oddział",
-                "Naprawa / serwis",
-                "Przebieg",
-                "Koszt",
-            ]
-        ]
-
+        rows = []
         for record in summary["records"]:
             vehicle = record.vehicle
-
-            rows.append(
-                [
-                    format_date(
-                        record.service_date
-                    ),
-                    Paragraph(
-                        (
-                            f"{safe_pdf_text(vehicle.brand)} "
-                            f"{safe_pdf_text(vehicle.model)}"
-                        ),
-                        normal_style,
-                    ),
-                    vehicle.registration_number,
-                    Paragraph(
-                        (
-                            safe_pdf_text(
-                                vehicle.company.name
-                            )
-                            if vehicle.company
-                            else "-"
-                        ),
-                        normal_style,
-                    ),
-                    Paragraph(
-                        safe_pdf_text(
-                            vehicle.branch or "-"
-                        ),
-                        normal_style,
-                    ),
-                    Paragraph(
-                        safe_pdf_text(
-                            record.title
-                        ),
-                        normal_style,
-                    ),
-                    (
-                        f"{record.mileage} km"
-                        if record.mileage is not None
-                        else "-"
-                    ),
-                    format_money(
-                        record.cost
-                    ),
-                ]
-            )
-
-        table = Table(
-            rows,
-            repeatRows=1,
-            colWidths=[
-                22 * mm,
-                39 * mm,
-                30 * mm,
-                43 * mm,
-                34 * mm,
-                54 * mm,
-                27 * mm,
-                28 * mm,
-            ],
-        )
-
-        table.setStyle(
-            TableStyle(
-                [
-                    (
-                        "FONTNAME",
-                        (0, 0),
-                        (-1, -1),
-                        "DejaVuSans",
-                    ),
-                    (
-                        "FONTNAME",
-                        (0, 0),
-                        (-1, 0),
-                        "DejaVuSans-Bold",
-                    ),
-                    (
-                        "BACKGROUND",
-                        (0, 0),
-                        (-1, 0),
-                        colors.HexColor("#EEE8E2"),
-                    ),
-                    (
-                        "GRID",
-                        (0, 0),
-                        (-1, -1),
-                        0.4,
-                        colors.HexColor("#D8D1CA"),
-                    ),
-                    (
-                        "FONTSIZE",
-                        (0, 0),
-                        (-1, -1),
-                        7,
-                    ),
-                    (
-                        "VALIGN",
-                        (0, 0),
-                        (-1, -1),
-                        "TOP",
-                    ),
-                    (
-                        "TOPPADDING",
-                        (0, 0),
-                        (-1, -1),
-                        5,
-                    ),
-                    (
-                        "BOTTOMPADDING",
-                        (0, 0),
-                        (-1, -1),
-                        5,
-                    ),
-                ]
-            )
-        )
-
-        story.append(table)
-
+            rows.append([
+                format_date(record.service_date),
+                f"{vehicle.brand} {vehicle.model}",
+                vehicle.registration_number,
+                vehicle.company.name if vehicle.company else "-",
+                vehicle.branch or "-",
+                record.title,
+                f"{record.mileage} km" if record.mileage is not None else "-",
+                format_money(record.cost),
+            ])
+        report.table(["Data", "Pojazd", "Rejestracja", "Spółka", "Oddział", "Naprawa / serwis",
+                      "Przebieg", "Koszt"], rows, [25, 39, 30, 43, 34, 54, 27, 28],
+                     right_columns=(6, 7))
     else:
-        story.append(
-            Paragraph(
-                "Brak wpisów serwisowych spełniających wybrane kryteria.",
-                normal_style,
-            )
-        )
-
-    story.append(
-        Spacer(
-            1,
-            8 * mm,
-        )
-    )
-
-    generated_at = timezone.localtime(
-        timezone.now()
-    )
-
-    story.append(
-        Paragraph(
-            (
-                "Raport wygenerowano w systemie Flotish: "
-                f"{generated_at.strftime('%d.%m.%Y %H:%M')}"
-            ),
-            normal_style,
-        )
-    )
-
-    document.build(story)
-
-    output.seek(0)
-
-    return output
+        report.text("Brak wpisów serwisowych spełniających wybrane kryteria.")
+    return report.build()

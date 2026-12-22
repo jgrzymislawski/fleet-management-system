@@ -1,28 +1,10 @@
-from io import BytesIO
-
-from django.utils import timezone
 
 from openpyxl import Workbook
 from openpyxl.styles import Alignment, Font
 
 from config.spreadsheet_security import sanitize_workbook
 
-from reportlab.lib import colors
-from reportlab.lib.pagesizes import A4
-from reportlab.lib.styles import (
-    ParagraphStyle,
-    getSampleStyleSheet,
-)
-from reportlab.lib.units import mm
-from reportlab.platypus import (
-    SimpleDocTemplate,
-    Paragraph,
-    Spacer,
-    Table,
-    TableStyle,
-)
-
-from .pdf_utils import register_fonts
+from config.pdf_style import FlotishPdf
 
 
 def create_alerts_workbook(alerts):
@@ -85,210 +67,30 @@ def create_alerts_workbook(alerts):
 
 
 def create_alerts_pdf(alerts, filter_name):
-    register_fonts()
-
-    output = BytesIO()
-
-    document = SimpleDocTemplate(
-        output,
-        pagesize=A4,
-        rightMargin=18 * mm,
-        leftMargin=18 * mm,
-        topMargin=18 * mm,
-        bottomMargin=18 * mm,
+    report = FlotishPdf(
         title="Flotish - wymagają uwagi",
-        author="Flotish",
+        heading="TERMINY",
+        subject="Wymagają uwagi",
     )
-
-    styles = getSampleStyleSheet()
-
-    title_style = ParagraphStyle(
-        "AlertsTitle",
-        parent=styles["Title"],
-        fontName="DejaVuSans-Bold",
-        fontSize=20,
-        leading=25,
-        textColor=colors.HexColor("#1A1A1A"),
-        spaceAfter=4 * mm,
-    )
-
-    subtitle_style = ParagraphStyle(
-        "AlertsSubtitle",
-        parent=styles["Normal"],
-        fontName="DejaVuSans",
-        fontSize=9,
-        leading=13,
-        textColor=colors.HexColor("#666666"),
-        spaceAfter=7 * mm,
-    )
-
-    normal_style = ParagraphStyle(
-        "AlertsNormal",
-        parent=styles["Normal"],
-        fontName="DejaVuSans",
-        fontSize=9,
-        leading=13,
-    )
-
-    story = []
-
-    story.append(
-        Paragraph(
-            "FLOTISH - WYMAGAJĄ UWAGI",
-            title_style,
-        )
-    )
-
-    generated_at = timezone.localtime(
-        timezone.now()
-    )
-
-    story.append(
-        Paragraph(
-            (
-                f"Kategoria: {filter_name}<br/>"
-                f"Wygenerowano: "
-                f"{generated_at.strftime('%d.%m.%Y %H:%M')}<br/>"
-                f"Liczba alertów: {len(alerts)}"
-            ),
-            subtitle_style,
-        )
-    )
-
+    report.details([
+        ("Kategoria", filter_name),
+        ("Liczba alertów", str(len(alerts))),
+    ], cards=True)
+    report.section("Alerty")
     if alerts:
         rows = [
             [
-                "Kategoria",
-                "Pojazd / kierowca",
-                "Typ",
-                "Termin",
-                "Status",
+                "Kierowca" if alert["category"] == "driver" else "Pojazd",
+                report.multiline(alert["name"], alert["secondary"]),
+                alert["type"],
+                alert["date"].strftime("%d.%m.%Y"),
+                alert["status"],
             ]
+            for alert in alerts
         ]
-
-        for alert in alerts:
-            rows.append(
-                [
-                    (
-                        "Kierowca"
-                        if alert["category"] == "driver"
-                        else "Pojazd"
-                    ),
-                    Paragraph(
-                        (
-                            f"<b>{alert['name']}</b><br/>"
-                            f"{alert['secondary']}"
-                        ),
-                        normal_style,
-                    ),
-                    Paragraph(
-                        alert["type"],
-                        normal_style,
-                    ),
-                    alert["date"].strftime(
-                        "%d.%m.%Y"
-                    ),
-                    alert["status"],
-                ]
-            )
-
-        table = Table(
-            rows,
-            repeatRows=1,
-            colWidths=[
-                25 * mm,
-                54 * mm,
-                42 * mm,
-                27 * mm,
-                30 * mm,
-            ],
-        )
-
-        table.setStyle(
-            TableStyle(
-                [
-                    (
-                        "FONTNAME",
-                        (0, 0),
-                        (-1, -1),
-                        "DejaVuSans",
-                    ),
-                    (
-                        "FONTNAME",
-                        (0, 0),
-                        (-1, 0),
-                        "DejaVuSans-Bold",
-                    ),
-                    (
-                        "BACKGROUND",
-                        (0, 0),
-                        (-1, 0),
-                        colors.HexColor("#EEE8E2"),
-                    ),
-                    (
-                        "GRID",
-                        (0, 0),
-                        (-1, -1),
-                        0.4,
-                        colors.HexColor("#D8D1CA"),
-                    ),
-                    (
-                        "FONTSIZE",
-                        (0, 0),
-                        (-1, -1),
-                        8,
-                    ),
-                    (
-                        "VALIGN",
-                        (0, 0),
-                        (-1, -1),
-                        "TOP",
-                    ),
-                    (
-                        "TOPPADDING",
-                        (0, 0),
-                        (-1, -1),
-                        6,
-                    ),
-                    (
-                        "BOTTOMPADDING",
-                        (0, 0),
-                        (-1, -1),
-                        6,
-                    ),
-                ]
-            )
-        )
-
-        story.append(table)
-
+        report.table(["Kategoria", "Pojazd / kierowca", "Typ", "Termin", "Status"], rows,
+                     [25, 54, 42, 27, 30])
     else:
-        story.append(
-            Paragraph(
-                "Brak terminów wymagających uwagi.",
-                normal_style,
-            )
-        )
-
-    story.append(
-        Spacer(
-            1,
-            10 * mm,
-        )
-    )
-
-    story.append(
-        Paragraph(
-            (
-                "Raport obejmuje terminy po terminie "
-                "oraz wygasające w ciągu 30 dni."
-            ),
-            subtitle_style,
-        )
-    )
-
-    document.build(story)
-
-    output.seek(0)
-
-    return output
+        report.text("Brak terminów wymagających uwagi.")
+    report.text("Raport obejmuje terminy po terminie oraz wygasające w ciągu 30 dni.")
+    return report.build()
