@@ -8,7 +8,8 @@
         X-Content-Type-Options "nosniff"
         X-Frame-Options "DENY"
         Referrer-Policy "strict-origin-when-cross-origin"
-        Strict-Transport-Security "max-age=300"
+        Strict-Transport-Security "max-age=31536000"
+        Permissions-Policy "camera=(), microphone=(), geolocation=()"
     }
 
     # Blokada bezposredniego dostepu do dokumentow
@@ -40,6 +41,9 @@
 
     # React, Nginx i pliki static
     handle {
+        # Najpierw test CSP bez blokowania zasobow. Po testach zmienic na Content-Security-Policy.
+        header Content-Security-Policy-Report-Only "default-src 'self'; script-src 'self'; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; object-src 'none'; frame-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; worker-src 'self'"
+
         reverse_proxy frontend:80 {
             header_down -X-Content-Type-Options
             header_down -X-Frame-Options
