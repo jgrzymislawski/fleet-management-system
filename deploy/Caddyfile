@@ -24,6 +24,7 @@
         }
 
         reverse_proxy backend:8000 {
+            header_down Cache-Control "no-store, private, no-cache, must-revalidate"
             header_down -X-Content-Type-Options
             header_down -X-Frame-Options
             header_down -Referrer-Policy

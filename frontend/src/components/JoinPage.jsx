@@ -33,12 +33,21 @@ function JoinPage() {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
+    setSuccess("");
+    setError("");
+
+    if (formData.name.trim().replace(/\s+/g, " ").length < 2) {
+      setError("Imię i nazwisko musi mieć co najmniej 2 znaki.");
+      return;
+    }
+
+    if (formData.message.trim().length < 10) {
+      setError("Wiadomość musi mieć co najmniej 10 znaków.");
+      return;
+    }
+
     try {
       setSending(true);
-
-      setSuccess("");
-
-      setError("");
 
       await apiClient.post("contact/", formData);
 
@@ -54,13 +63,37 @@ function JoinPage() {
         message: "",
       });
     } catch (err) {
-      console.error("Błąd wysyłania formularza:", err);
+  if (err.response?.status === 429) {
+    setError("Przekroczono limit zgłoszeń. Spróbuj ponownie później.");
+    return;
+  }
 
-      console.error("Odpowiedź backendu:", err.response?.data);
+  const data = err.response?.data;
+      const fieldLabels = {
+        name: "Imię i nazwisko",
+        email: "Adres e-mail",
+        company: "Nazwa firmy",
+        phone: "Numer telefonu",
+        message: "Wiadomość",
+      };
+
+      if (err.response?.status === 400 && data) {
+        for (const [field, label] of Object.entries(fieldLabels)) {
+          const fieldError = Array.isArray(data[field])
+            ? data[field][0]
+            : data[field];
+
+          if (typeof fieldError === "string" && fieldError) {
+            setError(`${label}: ${fieldError}`);
+            return;
+          }
+        }
+      }
 
       setError(
-        err.response?.data?.detail ||
-          "Nie udało się wysłać formularza. Spróbuj ponownie.",
+        typeof data?.detail === "string" && data.detail
+          ? data.detail
+          : "Nie udało się wysłać formularza. Spróbuj ponownie.",
       );
     } finally {
       setSending(false);
@@ -107,6 +140,7 @@ function JoinPage() {
                 <input
                   id="name"
                   name="name"
+                  maxLength={150}
                   type="text"
                   autoComplete="name"
                   value={formData.name}
@@ -122,6 +156,7 @@ function JoinPage() {
                 <input
                   id="email"
                   name="email"
+                  maxLength={254}
                   type="email"
                   autoComplete="email"
                   value={formData.email}
@@ -137,6 +172,7 @@ function JoinPage() {
                 <input
                   id="company"
                   name="company"
+                  maxLength={200}
                   type="text"
                   autoComplete="organization"
                   value={formData.company}
@@ -151,6 +187,7 @@ function JoinPage() {
                 <input
                   id="phone"
                   name="phone"
+                  maxLength={50}
                   type="tel"
                   autoComplete="tel"
                   value={formData.phone}
@@ -165,6 +202,7 @@ function JoinPage() {
                 <textarea
                   id="message"
                   name="message"
+                  maxLength={5000}
                   value={formData.message}
                   onChange={handleChange}
                   required
