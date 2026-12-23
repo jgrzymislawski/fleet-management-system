@@ -152,6 +152,7 @@ export async function refreshAccessToken() {
 export async function logoutSession() {
   // Blokujemy odtwarzanie sesji takze po ponownym otwarciu karty.
   const pendingRefresh = refreshPromise;
+  const accessTokenForLogout = accessToken;
   clearAccessToken();
   localStorage.setItem(SIGNED_OUT_KEY, "1");
 
@@ -165,7 +166,14 @@ export async function logoutSession() {
     await authClient.post(
       "auth/token/blacklist/",
       {},
-      { headers: { "X-CSRFToken": csrfToken } },
+      {
+        headers: {
+          "X-CSRFToken": csrfToken,
+          ...(accessTokenForLogout
+            ? { Authorization: `Bearer ${accessTokenForLogout}` }
+            : {}),
+        },
+      },
     );
   });
 }

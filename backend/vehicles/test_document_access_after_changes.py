@@ -7,7 +7,7 @@ from django.urls import reverse
 
 from rest_framework import status
 from rest_framework.test import APIClient, APITestCase
-from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
+from config.jwt_sessions import SessionTokenObtainPairSerializer
 
 from organizations.models import (
     Company,
@@ -80,7 +80,7 @@ class DocumentAccessAfterChangesTests(APITestCase):
         )
 
     def authenticated_client(self, user):
-        token = TokenObtainPairSerializer.get_token(user)
+        token = SessionTokenObtainPairSerializer.get_token(user)
         client = APIClient()
         client.credentials(
             HTTP_AUTHORIZATION=f"Bearer {token.access_token}"

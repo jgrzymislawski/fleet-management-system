@@ -356,11 +356,7 @@ DEFAULT_AUTO_FIELD = (
 
 REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": (
-        (
-            "rest_framework_simplejwt."
-            "authentication."
-            "JWTAuthentication"
-        ),
+        "config.jwt_sessions.SessionJWTAuthentication",
     ),
     "DEFAULT_PERMISSION_CLASSES": (
         (

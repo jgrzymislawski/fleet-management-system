@@ -4,7 +4,7 @@ from django.urls import reverse
 
 from rest_framework import status
 from rest_framework.test import APIClient, APITestCase
-from rest_framework_simplejwt.tokens import RefreshToken
+from config.jwt_sessions import SessionRefreshToken
 
 from organizations.models import (
     Company,
@@ -85,7 +85,7 @@ class AccessRevocationTests(APITestCase):
         self.second_admin_client = self.jwt_client(self.second_admin)
 
     def jwt_client(self, user):
-        token = RefreshToken.for_user(user)
+        token = SessionRefreshToken.for_user(user)
         client = APIClient()
         client.credentials(
             HTTP_AUTHORIZATION=f"Bearer {token.access_token}"

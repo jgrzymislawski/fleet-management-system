@@ -1,3 +1,6 @@
+import uuid
+
+from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.db import models
 from django.contrib.auth.models import User
@@ -265,6 +268,18 @@ class CompanyAccess(models.Model):
             f"{self.company.name} - "
             f"{self.role}"
         )
+
+
+class JWTSession(models.Model):
+    """Server-side state shared by all tokens issued in one login session."""
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="jwt_sessions",
+    )
+    expires_at = models.DateTimeField(db_index=True)
 
 
 auditlog.register(

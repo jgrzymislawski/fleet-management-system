@@ -6,7 +6,7 @@ from django.contrib.auth.models import User
 from django.test import override_settings
 from openpyxl import load_workbook
 from rest_framework.test import APITestCase
-from rest_framework_simplejwt.tokens import RefreshToken
+from config.jwt_sessions import SessionRefreshToken
 
 from drivers.models import Driver
 from organizations.models import Company, CompanyAccess, Organization, OrganizationMembership
@@ -31,7 +31,7 @@ class DataScopeTests(APITestCase):
             organization=self.organization, company=self.company, brand="Ford", model="Focus",
             registration_number="SCOPE123", year=2020, driver=self.driver,
         )
-        self.client.credentials(HTTP_AUTHORIZATION=f"Bearer {RefreshToken.for_user(self.user).access_token}")
+        self.client.credentials(HTTP_AUTHORIZATION=f"Bearer {SessionRefreshToken.for_user(self.user).access_token}")
         self.vehicle_url = f"/api/vehicles/{self.vehicle.pk}/"
         self.driver_url = f"/api/drivers/{self.driver.pk}/"
 
@@ -120,7 +120,7 @@ class DataScopeTests(APITestCase):
         administrator = User.objects.create_user(username="scope_admin", password="ScopeAdminPassword123!")
         OrganizationMembership.objects.create(user=administrator, organization=self.organization, role="admin")
         admin_client = APIClient()
-        admin_client.credentials(HTTP_AUTHORIZATION=f"Bearer {RefreshToken.for_user(administrator).access_token}")
+        admin_client.credentials(HTTP_AUTHORIZATION=f"Bearer {SessionRefreshToken.for_user(administrator).access_token}")
         url = f"/api/admin/users/{self.membership.pk}/"
         response = admin_client.patch(url, {"driver_access": "all", "can_view_medical_dates": True}, format="json")
         self.assertEqual(response.status_code, 200, response.data)

@@ -13,7 +13,6 @@ from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from rest_framework_simplejwt.authentication import JWTAuthentication
 from rest_framework_simplejwt.exceptions import (
     InvalidToken,
     TokenError,
@@ -22,6 +21,13 @@ from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework_simplejwt.views import (
     TokenObtainPairView,
     TokenRefreshView,
+)
+
+from config.jwt_sessions import (
+    SessionJWTAuthentication,
+    SessionTokenObtainPairSerializer,
+    renew_session,
+    revoke_session,
 )
 
 
@@ -63,6 +69,7 @@ def csrf_cookie(request):
 
 @method_decorator(csrf_protect, name="dispatch")
 class CookieTokenObtainPairView(TokenObtainPairView):
+    serializer_class = SessionTokenObtainPairSerializer
 
     def post(self, request, *args, **kwargs):
         response = super().post(
@@ -107,25 +114,25 @@ class CookieTokenRefreshView(TokenRefreshView):
         try:
             validated_refresh = RefreshToken(refresh_token)
 
-            JWTAuthentication().get_user(
-                validated_refresh
-            )
+            user = SessionJWTAuthentication().get_user(validated_refresh)
 
-            serializer.is_valid(
-                raise_exception=True
+            serializer.is_valid(raise_exception=True)
+            data = serializer.validated_data
+
+            # Never revive a session revoked while a refresh was in flight.
+            new_refresh = data.get("refresh")
+            latest_refresh = (
+                RefreshToken(new_refresh) if new_refresh else validated_refresh
             )
+            renew_session(validated_refresh, latest_refresh, user)
 
         except TokenError as exc:
             raise InvalidToken(str(exc)) from exc
-
-        data = serializer.validated_data
 
         response = Response(
             {"access": data["access"]},
             status=status.HTTP_200_OK,
         )
-
-        new_refresh = data.get("refresh")
 
         if new_refresh:
             set_refresh_cookie(
@@ -146,6 +153,14 @@ class CookieTokenLogoutView(APIView):
         refresh_token = request.COOKIES.get(
             COOKIE_NAME
         )
+
+        # A rotated (already blacklisted) refresh token can still identify
+        # the signed session to revoke, but cannot authenticate or refresh.
+        revoke_session(refresh_token, "refresh")
+
+        authorization = request.headers.get("Authorization", "").split()
+        if len(authorization) == 2 and authorization[0].lower() == "bearer":
+            revoke_session(authorization[1], "access")
 
         if refresh_token:
             try:
