@@ -508,6 +508,9 @@
     inset: auto;
     margin: 0;
     width: 150px;
+    max-width: calc(100vw - 16px);
+    box-sizing: border-box;
+    z-index: 1000;
     max-height: calc(100dvh - 16px);
     overflow-y: auto;
     padding: 6px;

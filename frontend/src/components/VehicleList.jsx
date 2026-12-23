@@ -1,9 +1,26 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import apiClient from "../api/client";
 import { useAuth } from "../context/AuthContext";
 import VehicleImportModal from "./VehicleImportModal";
 import "./VehicleList.css";
+
+// Render the fixed menu outside the scrollable table and keep it in the viewport.
+function getVehicleMenuPosition(trigger) {
+  const bounds = trigger.getBoundingClientRect();
+  const width = Math.min(150, window.innerWidth - 16);
+  const height = 145;
+  const below = bounds.bottom + 4;
+  const top = below + height > window.innerHeight - 8 && bounds.top >= height + 12
+    ? bounds.top - height - 4
+    : Math.min(below, window.innerHeight - height - 8);
+
+  return {
+    top: Math.max(8, top),
+    left: Math.max(8, Math.min(bounds.right - width, window.innerWidth - width - 8)),
+  };
+}
 
 function VehicleList() {
   const [vehicles, setVehicles] = useState([]);
@@ -36,6 +53,64 @@ function VehicleList() {
   const [bulkResult, setBulkResult] = useState(null);
   const [vehicleToDelete, setVehicleToDelete] = useState(null);
   const [deletingVehicle, setDeletingVehicle] = useState(false);
+  const [vehicleMenu, setVehicleMenu] = useState(null);
+  const menuTriggerRef = useRef(null);
+  const menuRef = useRef(null);
+  const openVehicleMenuId = vehicleMenu?.id ?? null;
+
+  useEffect(() => {
+    if (openVehicleMenuId === null) return;
+
+    const trigger = menuTriggerRef.current;
+
+    const closeOutside = (event) => {
+      if (!trigger?.contains(event.target) && !menuRef.current?.contains(event.target)) {
+        setVehicleMenu(null);
+      }
+    };
+
+    const closeOnEscape = (event) => {
+      if (event.key === "Escape") {
+        setVehicleMenu(null);
+        trigger?.focus({ preventScroll: true });
+      }
+    };
+
+    const reposition = () => {
+      if (!trigger?.isConnected) {
+        setVehicleMenu(null);
+        return;
+      }
+      const bounds = trigger.getBoundingClientRect();
+      const tableBounds = trigger.closest(".vehicles-table")?.getBoundingClientRect();
+      if (
+        bounds.bottom <= 0 || bounds.top >= window.innerHeight ||
+        bounds.right <= 0 || bounds.left >= window.innerWidth ||
+        (tableBounds && (bounds.right <= tableBounds.left || bounds.left >= tableBounds.right))
+      ) {
+        setVehicleMenu(null);
+        return;
+      }
+      setVehicleMenu((current) =>
+        current?.id === openVehicleMenuId
+          ? { ...current, ...getVehicleMenuPosition(trigger) }
+          : current,
+      );
+    };
+
+    menuRef.current?.querySelector("button")?.focus({ preventScroll: true });
+    document.addEventListener("pointerdown", closeOutside);
+    document.addEventListener("keydown", closeOnEscape);
+    window.addEventListener("resize", reposition);
+    window.addEventListener("scroll", reposition, true);
+
+    return () => {
+      document.removeEventListener("pointerdown", closeOutside);
+      document.removeEventListener("keydown", closeOnEscape);
+      window.removeEventListener("resize", reposition);
+      window.removeEventListener("scroll", reposition, true);
+    };
+  }, [openVehicleMenuId]);
 
   const pageSize = 20;
   const navigate = useNavigate();
@@ -155,6 +230,7 @@ function VehicleList() {
   const loadVehicles = useCallback(
     async (page = currentPage) => {
       try {
+        setVehicleMenu(null);
         setLoading(true);
 
         const response = await apiClient.get("vehicles/", {
@@ -961,58 +1037,77 @@ function VehicleList() {
                   <button
                     type="button"
                     className="vehicle-actions-button"
-                    popoverTarget={`vehicle-actions-${vehicle.id}`}
-                    onClick={(event) => {
-                      const trigger = event.currentTarget;
-                      const menu = trigger.popoverTargetElement;
-                      if (!menu) return;
-
-                      const bounds = trigger.getBoundingClientRect();
-                      const top = Math.min(bounds.bottom + 4, window.innerHeight - 145);
-                      menu.style.top = `${Math.max(8, top)}px`;
-                      menu.style.right = `${Math.max(8, window.innerWidth - bounds.right)}px`;
-                    }}
                     aria-label="Akcje pojazdu"
+                    aria-expanded={openVehicleMenuId === vehicle.id}
+                    aria-controls={`vehicle-actions-${vehicle.id}`}
+                    onClick={(event) => {
+                      if (openVehicleMenuId === vehicle.id) {
+                        setVehicleMenu(null);
+                        return;
+                      }
+                      const trigger = event.currentTarget;
+                      menuTriggerRef.current = trigger;
+                      setVehicleMenu({
+                        id: vehicle.id,
+                        ...getVehicleMenuPosition(trigger),
+                      });
+                    }}
                   >
                     •••
                   </button>
 
-                  <div
-                    id={`vehicle-actions-${vehicle.id}`}
-                    className="vehicle-actions-menu"
-                    popover="auto"
-                  >
-                    <button
-                      type="button"
-                      onClick={() => navigate(`/vehicles/${vehicle.id}`)}
-                    >
-                      Szczegóły
-                    </button>
-
-                    {editable && (
-                      <>
-                        <button
-                          type="button"
-                          onClick={() =>
-                            navigate(`/vehicles/${vehicle.id}/edit`)
+                  {openVehicleMenuId === vehicle.id &&
+                    createPortal(
+                      <div
+                        ref={menuRef}
+                        id={`vehicle-actions-${vehicle.id}`}
+                        className="vehicle-actions-menu"
+                        style={{ top: vehicleMenu.top, left: vehicleMenu.left }}
+                        onBlur={(event) => {
+                          const next = event.relatedTarget;
+                          if (next && !event.currentTarget.contains(next) &&
+                              next !== menuTriggerRef.current) {
+                            setVehicleMenu(null);
                           }
-                        >
-                          Edytuj
-                        </button>
-                        <div className="vehicle-actions-divider" />
+                        }}
+                      >
                         <button
                           type="button"
-                          className="vehicle-actions-delete"
-                          onClick={(event) => {
-                            event.currentTarget.closest("[popover]").hidePopover();
-                            handleDelete(vehicle);
+                          onClick={() => {
+                            setVehicleMenu(null);
+                            navigate(`/vehicles/${vehicle.id}`);
                           }}
                         >
-                          Usuń
+                          Szczegóły
                         </button>
-                      </>
+
+                        {editable && (
+                          <>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setVehicleMenu(null);
+                                navigate(`/vehicles/${vehicle.id}/edit`);
+                              }}
+                            >
+                              Edytuj
+                            </button>
+                            <div className="vehicle-actions-divider" />
+                            <button
+                              type="button"
+                              className="vehicle-actions-delete"
+                              onClick={() => {
+                                setVehicleMenu(null);
+                                handleDelete(vehicle);
+                              }}
+                            >
+                              Usuń
+                            </button>
+                          </>
+                        )}
+                      </div>,
+                      document.body,
                     )}
-                  </div>
                 </div>
               </div>
             );
